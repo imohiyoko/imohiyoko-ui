@@ -1,5 +1,6 @@
 /* 標準 UI の配色。見え方（data-vision）5種類 × 明るさ（data-scheme）2種類の組。
-   見え方：standard 標準、p 赤が暗く見える、d 赤と緑が近く見える、t 青と黄が近く見える、a 色を使わない（明るさの差だけ）
+   見え方：standard 標準、p 赤が暗く見える、d 赤と緑が近く見える、t 青と黄が近く見える、a 色を使わない（明るさの差だけ）、
+   multi 型を2つ以上あわせ持つ（p・d・t のどの2つを重ねて再現しても見分けられる。状態の色を明るさの差で大きく離す）
    値を変えたら make check を通す（tests/palette.test.ts）。文字と背景の明るさの差と、その見え方で状態の色どうしが見分けられることを確かめている。
    標準は、色覚の設定をまだ選んでいない人も使うので、p・d・t の見え方でも見分けられるようにしている。
 
@@ -74,4 +75,19 @@
   --bg: #0e0e0e; --panel: #191919; --head: #242424; --ink: #d6d6d6; --sub: #a6a6a6; --line: #363636; --edge: #7c7c7c;
   --accent: #cfcfcf; --accent-strong: #ebebeb; --on-accent: #141414; --accent-soft: #333333; --focus: #ebebeb;
   --ok: #929292; --ok-soft: #1f1f1f; --warn: #bdbdbd; --warn-soft: #333333; --bad: #f0f0f0; --bad-soft: #454545;
+}
+
+/* 複数の型：P型とT型など、型を2つ以上あわせ持つ人向け。どの組み合わせで再現しても、状態の3色を明るさの差で見分けられる。
+   ライトは完了を明るい青、注意を中くらいの茶、期限切れをいちばん暗くする。ダークは完了をいちばん明るい水色、注意を黄土、期限切れを桃色にする */
+[data-scheme="light"][data-vision="multi"] {
+  color-scheme: light;
+  --bg: #f4f5f8; --panel: #ffffff; --head: #eceef3; --ink: #23262d; --sub: #575d69; --line: #d9dce3; --edge: #7f8592;
+  --accent: #2558c4; --accent-strong: #1b4196; --on-accent: #ffffff; --accent-soft: #e4ecfc; --focus: #2558c4;
+  --ok: #0465af; --ok-soft: #e2f0ff; --warn: #423717; --warn-soft: #f5eedc; --bad: #220611; --bad-soft: #fee8ee;
+}
+[data-scheme="dark"][data-vision="multi"] {
+  color-scheme: dark;
+  --bg: #14161b; --panel: #1e2128; --head: #282c35; --ink: #e8eaef; --sub: #a9afbb; --line: #383d48; --edge: #7c8391;
+  --accent: #8ab2ff; --accent-strong: #b3ccff; --on-accent: #10203f; --accent-soft: #25355a; --focus: #8ab2ff;
+  --ok: #c5f6f8; --ok-soft: #0b1e1f; --warn: #b99b46; --warn-soft: #1f1a0d; --bad: #f0afc2; --bad-soft: #24161a;
 }

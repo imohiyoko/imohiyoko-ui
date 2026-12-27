@@ -7,11 +7,15 @@ export { DataTable, type DataColumn, type DataTableProps } from "./components/Da
 export { DisplaySettings } from "./components/DisplaySettings";
 export {
   getDisplay,
-  setDisplay,
+  setScheme,
+  setVisionTypes,
+  visionOf,
   SCHEMES,
-  VISIONS,
+  VISION_TYPES,
+  VISION_LABELS,
   type DisplayChoice,
   type Scheme,
   type Vision,
+  type VisionType,
 } from "./tokens/display";
 export type { SortDescriptor, Selection } from "react-aria-components";

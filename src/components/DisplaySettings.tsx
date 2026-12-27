@@ -1,18 +1,28 @@
 import { useState } from "react";
-import { Label, Radio, RadioGroup, Text } from "react-aria-components";
-import { getDisplay, setDisplay, SCHEMES, VISIONS, type Scheme, type Vision } from "../tokens/display";
+import { Checkbox, CheckboxGroup, Label, Radio, RadioGroup, Text } from "react-aria-components";
+import {
+  getDisplay,
+  SCHEMES,
+  setScheme,
+  setVisionTypes,
+  VISION_LABELS,
+  VISION_TYPES,
+  visionOf,
+  type Scheme,
+  type VisionType,
+} from "../tokens/display";
 import { Tag } from "./Status";
 
 /** 表示設定（明るさ・色の見え方）。選ぶとすぐに画面へ反映する。Dialog の中に置く。 */
 export function DisplaySettings() {
   const [now, setNow] = useState(getDisplay);
   const chooseScheme = (scheme: Scheme) => {
-    setDisplay("scheme", scheme);
+    setScheme(scheme);
     setNow((prev) => ({ ...prev, scheme }));
   };
-  const chooseVision = (vision: Vision) => {
-    setDisplay("vision", vision);
-    setNow((prev) => ({ ...prev, vision }));
+  const chooseTypes = (types: VisionType[]) => {
+    setVisionTypes(types);
+    setNow((prev) => ({ ...prev, types, vision: visionOf(types) }));
   };
   return (
     <div className="im-display">
@@ -27,17 +37,23 @@ export function DisplaySettings() {
           </Radio>
         ))}
       </RadioGroup>
-      <RadioGroup className="im-choices" value={now.vision} onChange={(v) => chooseVision(v as Vision)}>
+      <CheckboxGroup className="im-choices" value={now.types} onChange={(v) => chooseTypes(v as VisionType[])}>
         <Label className="im-legend">色の見え方</Label>
-        {VISIONS.map((v) => (
-          <Radio key={v.value} value={v.value} className="im-choice">
+        <Text slot="description" className="im-sub">
+          当てはまるものをすべて選んでください。当てはまらなければ、選ばなくてかまいません。
+        </Text>
+        {VISION_TYPES.map((t) => (
+          <Checkbox key={t.value} value={t.value} className="im-choice im-check">
             <span>
-              {v.label}
-              <span className="im-sub">{v.note}</span>
+              {t.label}
+              <span className="im-sub">{t.note}</span>
             </span>
-          </Radio>
+          </Checkbox>
         ))}
-      </RadioGroup>
+      </CheckboxGroup>
+      <p className="im-sub" role="status">
+        いまの配色：{VISION_LABELS[now.vision]}
+      </p>
       <p className="im-samples">
         <Tag kind="ok">完了</Tag>
         <Tag kind="warn">期限が近い</Tag>

@@ -34,9 +34,11 @@
 .im-warn { color: var(--warn); }
 .im-bad { color: var(--bad); }
 .im-tag:is(.im-ok, .im-warn, .im-bad) { font-weight: 700; border-color: currentcolor; }
+
+/* 色が見分けにくくても分かるよう、印の形に加えて枠の線の種類も変える（完了は実線、注意は破線、期限切れは二重線） */
 .im-tag.im-ok { background: var(--ok-soft); }
-.im-tag.im-warn { background: var(--warn-soft); }
-.im-tag.im-bad { background: var(--bad-soft); }
+.im-tag.im-warn { background: var(--warn-soft); border-style: dashed; }
+.im-tag.im-bad { background: var(--bad-soft); border-style: double; border-width: 3px; }
 
 /* 入力欄 */
 .im-field { display: flex; flex-direction: column; gap: .2rem; }
@@ -96,6 +98,8 @@
 }
 .im-choice[data-selected] { background: var(--accent-soft); }
 .im-choice[data-selected]::before { border: .35rem solid var(--accent); }
+.im-check::before { border-radius: .25rem; }
+.im-check[data-selected]::before { border: .3rem solid var(--accent); background: var(--on-accent); }
 .im-choice[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: 2px; }
 .im-sub { display: block; color: var(--sub); font-size: .8125rem; }
 .im-samples { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; }

@@ -29,16 +29,31 @@ test("入力のダイアログ：開くと入力欄にフォーカスし、名�
   await expectNoViolations(page);
 });
 
-test("表示設定：矢印キーで見え方を選ぶと、すぐ画面に反映される", async ({ page }) => {
+test("表示設定：型をキーボードで選ぶとすぐ反映され、2つ以上なら複数の型向けの配色になる", async ({ page }) => {
   await openStory(page, "部品-dialog--display");
   await page.getByRole("button", { name: "表示設定" }).click();
-  const group = page.getByRole("radiogroup", { name: "色の見え方" });
+  const group = page.getByRole("group", { name: "色の見え方" });
   await expect(group).toBeVisible();
   await expectNoViolations(page);
-  await group.getByRole("radio", { name: /標準/ }).focus();
-  await page.keyboard.press("ArrowDown");
-  await expect(group.getByRole("radio", { name: /赤が暗く見える/ })).toBeChecked();
-  await expect(page.locator("html")).toHaveAttribute("data-vision", "p");
+  const html = page.locator("html");
+  const p = group.getByRole("checkbox", { name: /赤が暗く見える/ });
+  await p.focus();
+  await page.keyboard.press("Space");
+  await expect(p).toBeChecked();
+  await expect(html).toHaveAttribute("data-vision", "p");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  const t = group.getByRole("checkbox", { name: /青と黄が近く見える/ });
+  await expect(t).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(html).toHaveAttribute("data-vision", "multi");
+  await expect(page.getByRole("status").filter({ hasText: "複数の型向け" })).toBeVisible();
+  await expectNoViolations(page);
+  // 色を使わない を選ぶと、ほかの型より優先する
+  await page.keyboard.press("Tab");
+  await expect(group.getByRole("checkbox", { name: /色を使わない/ })).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(html).toHaveAttribute("data-vision", "a");
 });
 
 test("表：見出しを Enter で並べ替え、矢印キーで行を移る", async ({ page }) => {
