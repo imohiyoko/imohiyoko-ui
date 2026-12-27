@@ -18,6 +18,8 @@ export interface AppShellProps {
   nav: readonly ShellLink[];
   /** いまの画面の href（aria-current="page" を付ける）。 */
   currentHref?: string;
+  /** ログインしている人の前に出すもの（CompanySwitcher など）。 */
+  account?: ReactNode;
   /** ログインしている人（メールアドレスなど）。 */
   user?: string;
   /** あればログアウトのボタンを出す。 */
@@ -36,6 +38,7 @@ export function AppShell({
   currentService,
   nav,
   currentHref,
+  account,
   user,
   onLogout,
   routeKey,
@@ -82,6 +85,7 @@ export function AppShell({
           ))}
         </nav>
         <div className="im-me">
+          {account}
           {user && <span className="im-user">{user}</span>}
           <Dialog title="表示設定" trigger={<Button variant="quiet">表示設定</Button>}>
             {(close) => (

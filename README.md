@@ -4,7 +4,7 @@
 
 - 配色：見え方 5 種類（標準・P 型・D 型・T 型・色を使わない）× ライト・ダーク。コントラスト比と状態の色の見分けやすさを `make check` が確かめる
 - 部品：`Button`・`Status`・`Tag`・`TextField`・`TextArea`・`Select`・`Dialog`・`ConfirmDialog`・`FormDialog`・`DataTable`・`Panel`・`DisplaySettings`
-- 画面の枠：`AppShell`（本文へ移るリンク・サービスの切り替え・メニュー・表示設定・ログアウト・本文・知らせ）。メニューの中身やサービスの名前は各サービスから渡す
+- 画面の枠：`AppShell`（本文へ移るリンク・サービスの切り替え・メニュー・表示設定・ログアウト・本文・知らせ）。会社の名前と切り替えは `CompanySwitcher` を `account` に渡す（どの会社に切り替えられるかは BFF が決める）。メニューの中身やサービスの名前は各サービスから渡す
 - エラーの出し方：入力欄のエラーは入力欄に結び付ける（`TextField` など）、保存や削除の失敗はダイアログを閉じずに理由を出す（`FormDialog`・`ConfirmDialog`）、画面全体のエラー（権限がない・見つからない・通信の失敗）は `ErrorNotice`、操作の結果は `useToast`。ログイン切れ（401）はログインの画面へ送る
 - 画面の道具：`createClient`（API の呼び出しと、失敗を利用者の言葉に直す）・`useCursorList`（一覧の続きを読む）・`useHashRoute`（#/画面/ID の切り替え）・`formatDay` など
 - 使い方の決まりは [AGENTS.md](AGENTS.md)
@@ -14,7 +14,7 @@
 版は [Releases](https://github.com/imohiyoko/imohiyoko-ui/releases) に、ビルド済みの包み（`.tgz`）として置く。版を指定して入れる。
 
 ```sh
-npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.2.0/imohiyoko-ui-0.2.0.tgz react react-dom
+npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.3.0/imohiyoko-ui-0.3.0.tgz react react-dom
 ```
 
 ```html

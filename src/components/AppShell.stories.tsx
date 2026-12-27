@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Page } from "../api/client";
 import { hashHref, useCursorList, useHashRoute } from "../hooks";
 import { AppShell } from "./AppShell";
+import { CompanySwitcher } from "./CompanySwitcher";
 import { Button } from "./Button";
 import { DataTable } from "./DataTable";
 import { ConfirmDialog } from "./Dialog";
@@ -133,6 +134,16 @@ function Screen() {
         { href: "#/departments", label: "組織" },
       ]}
       currentHref={`#/${page}`}
+      account={
+        <CompanySwitcher
+          companies={[
+            { id: "a", label: "株式会社いもひよこ" },
+            { id: "b", label: "ひよこ商事株式会社" },
+          ]}
+          current="a"
+          onSwitch={() => Promise.reject(new Error("見本"))}
+        />
+      }
       user="taro@example.com"
       onLogout={() => {}}
       routeKey={route.key}

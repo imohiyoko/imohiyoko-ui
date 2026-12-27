@@ -16,6 +16,17 @@ describe("API の呼び出し", () => {
     );
   });
 
+  it("呼び出しごとにヘッダーを読み直して付ける（いまの会社など）", async () => {
+    const f = vi.fn<typeof fetch>(async () => json(200, {}));
+    let org = "o1";
+    const api = createClient("", { fetch: f, headers: () => ({ "Suite-Org": org }) });
+    await api("GET", "/a");
+    org = "o2";
+    await api("POST", "/a", {});
+    expect(f.mock.calls.map((c) => (c[1]?.headers as Record<string, string>)["Suite-Org"])).toEqual(["o1", "o2"]);
+    expect((f.mock.calls[1]?.[1]?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+  });
+
   it("400 は項目の名前で伝える", async () => {
     const api = createClient("", {
       fetch: async () => json(400, { message: "name is required" }),

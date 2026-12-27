@@ -161,4 +161,6 @@
 .im-services a[aria-current], .im-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; box-shadow: inset 0 -.1875rem 0 var(--accent); }
 .im-me { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .im-user { color: var(--sub); overflow-wrap: anywhere; }
+.im-company { font-weight: 600; overflow-wrap: anywhere; }
+.im-company .im-select { font-weight: 600; min-width: 10rem; }
 .im-main { padding: 1.25rem; max-width: 80rem; margin: 0 auto; outline: none; }

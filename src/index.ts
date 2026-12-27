@@ -14,8 +14,16 @@ export {
   type FormFieldType,
   type FormValues,
 } from "./components/FormDialog";
-export { Panel, Notice, ErrorNotice, type PanelProps, type NoticeProps, type ErrorNoticeProps } from "./components/Panel";
+export {
+  Panel,
+  Notice,
+  ErrorNotice,
+  type PanelProps,
+  type NoticeProps,
+  type ErrorNoticeProps,
+} from "./components/Panel";
 export { ToastProvider, useToast } from "./components/Toast";
+export { CompanySwitcher, type Company, type CompanySwitcherProps } from "./components/CompanySwitcher";
 export { AppShell, type AppShellProps, type ShellLink } from "./components/AppShell";
 export { useHashRoute, hashHref, useCursorList, type HashRoute, type CursorList } from "./hooks";
 export {
