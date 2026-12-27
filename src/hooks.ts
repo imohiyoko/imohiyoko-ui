@@ -25,7 +25,16 @@ export function useHashRoute(): HashRoute {
   );
   const [path = "/", search = ""] = (key || "/").split("?");
   const [, page = "", rawID] = path.split("/");
-  return { page, id: rawID ? decodeURIComponent(rawID) : undefined, params: new URLSearchParams(search), key };
+  return { page, id: rawID ? decodeID(rawID) : undefined, params: new URLSearchParams(search), key };
+}
+
+// 外から開いた URL の符号化が壊れていても（#/people/% など）描画を止めない。そのまま返し、API の 404 で伝える
+function decodeID(raw: string): string {
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
 }
 
 /** #/<page>/<id>?<q> を作る。id は符号化する。 */
@@ -56,13 +65,18 @@ export interface CursorList<T> {
 export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps: readonly unknown[]): CursorList<T> {
   const [reloads, setReloads] = useState(0);
   const key = JSON.stringify([deps, reloads]);
-  const [state, setState] = useState<{ key: string; items: T[]; after: string; error: unknown }>({
+  // gen は先頭から読んだ回ごとに変わる。条件が A→B→A と戻っても、前の A の続きを今の一覧に混ぜない
+  const [state, setState] = useState<{ key: string; gen: number; items: T[]; after: string; error: unknown }>({
     key: "",
+    gen: 0,
     items: [],
     after: "",
     error: null,
   });
-  const [moreFor, setMoreFor] = useState(""); // 続きを読んでいる一覧の key
+  // 続きを読んでいる要求。終わった要求が今の要求のときだけ外す
+  const [more, setMore] = useState<{ gen: number; req: number } | null>(null);
+  const gens = useRef(0);
+  const reqs = useRef(0);
   const loadRef = useRef(load);
   useLayoutEffect(() => {
     loadRef.current = load;
@@ -70,9 +84,10 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
 
   useEffect(() => {
     let live = true;
+    const gen = ++gens.current;
     loadRef.current("").then(
-      (p) => live && setState({ key, items: p.items, after: p.next_cursor ?? "", error: null }),
-      (e: unknown) => live && setState({ key, items: [], after: "", error: e }),
+      (p) => live && setState({ key, gen, items: p.items, after: p.next_cursor ?? "", error: null }),
+      (e: unknown) => live && setState({ key, gen, items: [], after: "", error: e }),
     );
     return () => {
       live = false;
@@ -80,23 +95,28 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
   }, [key]);
 
   const current = state.key === key;
-  const isLoadingMore = current && moreFor === key;
+  const isLoadingMore = current && more?.gen === state.gen;
   const loadMore = useCallback(() => {
     if (!current || !state.after || isLoadingMore) return;
-    setMoreFor(key);
+    const gen = state.gen;
+    const req = ++reqs.current;
+    setMore({ gen, req });
+    const done = () => setMore((m) => (m?.req === req ? null : m));
     loadRef.current(state.after).then(
       (p) => {
         setState((old) =>
-          old.key === key ? { key, items: [...old.items, ...p.items], after: p.next_cursor ?? "", error: null } : old,
+          old.gen === gen
+            ? { ...old, items: [...old.items, ...p.items], after: p.next_cursor ?? "", error: null }
+            : old,
         );
-        setMoreFor("");
+        done();
       },
       (e: unknown) => {
-        setState((old) => (old.key === key ? { ...old, error: e } : old));
-        setMoreFor("");
+        setState((old) => (old.gen === gen ? { ...old, error: e } : old));
+        done();
       },
     );
-  }, [current, state.after, isLoadingMore, key]);
+  }, [current, state.after, state.gen, isLoadingMore]);
 
   return {
     items: state.items, // 読み直しの間は前の一覧を出したままにする（ちらつかせない）

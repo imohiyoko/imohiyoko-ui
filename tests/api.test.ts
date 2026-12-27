@@ -79,3 +79,29 @@ describe("日付", () => {
     expect(todayISO(new Date(2026, 0, 5, 23, 59))).toBe("2026-01-05");
   });
 });
+
+describe("API の呼び出し（失敗の扱い）", () => {
+  it("成功の本文が読めなければ、成功として扱わない", async () => {
+    const api = createClient("", { fetch: async () => new Response('{"id":', { status: 200 }) });
+    await expect(api("GET", "/x")).rejects.toThrow();
+  });
+  it("204 は本文なしで成功", async () => {
+    const api = createClient("", { fetch: async () => new Response(null, { status: 204 }) });
+    await expect(api("DELETE", "/x")).resolves.toEqual({});
+  });
+  it("上限の件数を超えて足さず、切ったことを返す", async () => {
+    const limits: string[] = [];
+    const api = createClient("", {
+      fetch: async (input) => {
+        limits.push(new URL(String(input), "http://x").searchParams.get("limit") ?? "");
+        return json(200, { items: Array.from({ length: 200 }, (_, i) => i) });
+      },
+    });
+    const r = await fetchAll(api, "/x", {}, 250);
+    expect(r.items).toHaveLength(200);
+    expect(limits).toEqual(["200"]);
+    const r2 = await fetchAll(api, "/x", {}, 150);
+    expect(r2.items).toHaveLength(150);
+    expect(r2.truncated).toBe(true);
+  });
+});

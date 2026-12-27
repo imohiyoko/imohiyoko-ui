@@ -110,7 +110,11 @@ function FormBody({
     setError("");
     try {
       const out: FormValues = {};
-      for (const f of fields) out[f.key] = f.type === "number" ? Number(values[f.key]) : (values[f.key] ?? "");
+      for (const f of fields) {
+        const v = values[f.key] ?? "";
+        // 数の欄は、空なら "" のまま返す（入力した 0 と区別する）
+        out[f.key] = f.type === "number" && v !== "" ? Number(v) : v;
+      }
       await onSave(out);
       close();
     } catch (err) {
@@ -140,7 +144,7 @@ function FormBody({
           {error}
         </p>
         <div className="im-actions">
-          <Button variant="quiet" onPress={close} autoFocus={fields.length === 0}>
+          <Button variant="quiet" onPress={close} autoFocus={fields.length === 0} isDisabled={pending}>
             {cancelLabel}
           </Button>
           <Button type="submit" variant={tone} isPending={pending}>

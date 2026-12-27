@@ -78,9 +78,10 @@ export function createClient(base: string, options: ClientOptions = {}): Api {
     }
     const r = await doFetch(base + path, init);
     if (r.status === 401) return unauthorized();
-    const data: unknown = r.status === 204 ? {} : await r.json().catch(() => ({}));
-    if (!r.ok) throw new ApiError(r.status, data as ApiErrorBody, options);
-    return data as T;
+    if (!r.ok) throw new ApiError(r.status, (await r.json().catch(() => ({}))) as ApiErrorBody, options);
+    if (r.status === 204) return {} as T;
+    // 成功の本文が読めない（途中で切れたなど）なら、成功として扱わない（通信の失敗として伝わる）
+    return (await r.json()) as T;
   };
 }
 
@@ -112,10 +113,13 @@ export async function fetchAll<T>(
 ): Promise<{ items: T[]; truncated: boolean }> {
   const items: T[] = [];
   let after = "";
+  let truncated = false;
   do {
-    const p = await api<Page<T>>("GET", path + query({ ...params, limit: 200, after }));
-    items.push(...p.items);
+    const rest = max - items.length;
+    const p = await api<Page<T>>("GET", path + query({ ...params, limit: Math.min(200, rest), after }));
+    if (p.items.length > rest) truncated = true;
+    items.push(...p.items.slice(0, rest));
     after = p.next_cursor ?? "";
   } while (after && items.length < max);
-  return { items, truncated: Boolean(after) };
+  return { items, truncated: truncated || Boolean(after) };
 }

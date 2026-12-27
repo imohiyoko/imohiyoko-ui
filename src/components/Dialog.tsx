@@ -112,7 +112,7 @@ function ConfirmBody({
         {error}
       </p>
       <div className="im-actions">
-        <Button variant="quiet" onPress={close} autoFocus>
+        <Button variant="quiet" onPress={close} autoFocus isDisabled={pending}>
           {cancelLabel}
         </Button>
         <Button variant={tone} onPress={() => void confirm()} isPending={pending}>

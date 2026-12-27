@@ -10,17 +10,27 @@ const ToastContext = createContext<Show | null>(null);
 export function ToastProvider({ children, duration = 4000 }: { children: ReactNode; duration?: number }) {
   const [text, setText] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const frame = useRef(0);
   const show = useCallback<Show>(
     (t) => {
       clearTimeout(timer.current);
-      // 同じ言葉が続いても読み上げられるよう、いったん空にしてから入れる
+      cancelAnimationFrame(frame.current);
+      // 同じ言葉が続いても読み上げられるよう、いったん空にしてから入れる。消す時間は、出した時から数える
       setText("");
-      requestAnimationFrame(() => setText(t));
-      timer.current = setTimeout(() => setText(""), duration);
+      frame.current = requestAnimationFrame(() => {
+        setText(t);
+        timer.current = setTimeout(() => setText(""), duration);
+      });
     },
     [duration],
   );
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      cancelAnimationFrame(frame.current);
+    },
+    [],
+  );
   return (
     <ToastContext value={show}>
       {children}
