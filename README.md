@@ -33,7 +33,7 @@ React を使わない画面（iam のログイン画面など）は、`palette.c
 
 ## 版を出す
 
-`package.json` の `version` を上げる PR をマージしたあと、main で `make check` を通し、`npm pack` で作った `.tgz` を `v<版>` のタグの Release に付ける。
+`package.json` の `version` を上げる PR をマージすると、CI（`.github/workflows/release.yml`）が main で `make check` を通し、`npm pack` で作った `.tgz` を `v<版>` のタグの Release に付ける。同じ版の Release がもうあれば何もしない。
 
 ## 確かめる
 
