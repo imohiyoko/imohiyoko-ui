@@ -11,8 +11,10 @@
 
 ## 使う
 
+版は [Releases](https://github.com/imohiyoko/imohiyoko-ui/releases) に、ビルド済みの包み（`.tgz`）として置く。版を指定して入れる。
+
 ```sh
-npm install @imohiyoko/ui react react-dom
+npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.2.0/imohiyoko-ui-0.2.0.tgz react react-dom
 ```
 
 ```html
@@ -28,6 +30,10 @@ import { Button, ConfirmDialog, DataTable } from "@imohiyoko/ui";
 ```
 
 React を使わない画面（iam のログイン画面など）は、`palette.css` と `base.css` だけを読めば色と文字がそろう。
+
+## 版を出す
+
+`package.json` の `version` を上げる PR をマージしたあと、main で `make check` を通し、`npm pack` で作った `.tgz` を `v<版>` のタグの Release に付ける。
 
 ## 確かめる
 
