@@ -97,7 +97,7 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
   const current = state.key === key;
   const isLoadingMore = current && more?.gen === state.gen;
   const loadMore = useCallback(() => {
-    if (!current || !state.after || isLoadingMore) return;
+    if (!current || !state.after || isLoadingMore || gens.current !== state.gen) return;
     const gen = state.gen;
     const req = ++reqs.current;
     setMore({ gen, req });
@@ -105,14 +105,15 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
     loadRef.current(state.after).then(
       (p) => {
         setState((old) =>
-          old.gen === gen
+          // 先頭からの読み直しが始まっていたら（gens が進んでいたら）捨てる
+          old.gen === gen && gens.current === gen
             ? { ...old, items: [...old.items, ...p.items], after: p.next_cursor ?? "", error: null }
             : old,
         );
         done();
       },
       (e: unknown) => {
-        setState((old) => (old.gen === gen ? { ...old, error: e } : old));
+        setState((old) => (old.gen === gen && gens.current === gen ? { ...old, error: e } : old));
         done();
       },
     );
