@@ -1,0 +1,24 @@
+/* 画面全体の土台。色は palette.css の変数だけを使う。大きさは rem（ブラウザの文字の大きさの設定に付いてくる）。
+   React を使わない画面（iam のログイン画面・mdm の管理画面）も、palette.css とこのファイルだけを読めば見た目がそろう。 */
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: .875rem/1.6 system-ui, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
+}
+
+a { color: var(--accent); }
+a:hover { color: var(--accent-strong); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+h1 { font-size: 1.5rem; line-height: 1.4; margin: 0; overflow-wrap: anywhere; }
+h2 { font-size: 1rem; margin: 0 0 .75rem; }
+h3 { font-size: .875rem; margin: 1.25rem 0 .25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
