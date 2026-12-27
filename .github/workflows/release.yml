@@ -1,0 +1,40 @@
+name: release
+
+# package.json の version を上げた PR が main に入ったら、make check を通してから
+# npm pack の .tgz を v<版> のタグの Release に付ける。同じ版の Release があれば何もしない
+on:
+  push:
+    branches: [main]
+    paths: [package.json, .github/workflows/release.yml, scripts/release.mjs]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    env:
+      CI: "true"
+      HOME: /root
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends make >/dev/null
+      - run: make check
+      - run: npm pack
+      - run: node scripts/release.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_SHA: ${{ github.sha }}
