@@ -28,6 +28,7 @@ export const AllFields: Story = {
       { key: "seats", label: "席数", type: "number", max: 100000 },
       { key: "close_on", label: "受注の見込み日", type: "date" },
       { key: "email", label: "担当者のメール", type: "email" },
+      { key: "token", label: "連携の鍵", type: "password" },
       { key: "note", label: "メモ", type: "textarea" },
     ],
   },

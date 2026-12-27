@@ -1,6 +1,6 @@
 {
   "name": "@imohiyoko/ui",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "サービスで共通に使う画面の部品（React と React Aria Components）と配色",
   "license": "Apache-2.0",
   "repository": {

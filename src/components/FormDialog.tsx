@@ -17,7 +17,8 @@ import { Button } from "./Button";
 import { Select, type SelectOption } from "./Select";
 import { TextArea } from "./TextArea";
 
-export type FormFieldType = "text" | "email" | "tel" | "url" | "date" | "number" | "decimal" | "select" | "textarea";
+export type FormFieldType =
+  "text" | "email" | "tel" | "url" | "date" | "number" | "decimal" | "select" | "textarea" | "password";
 
 export interface FormField {
   /** 値を返すときの名前。 */
@@ -205,6 +206,8 @@ function Field({
       type={isDecimal ? "text" : type}
       {...(isDecimal ? { inputMode: "decimal" as const, pattern: "-?[0-9]{1,15}(\\.[0-9]{1,6})?" } : {})}
       {...(isNumber ? {} : { maxLength: f.maxLength ?? 200 })}
+      // 鍵などは、ブラウザに覚えさせない
+      {...(type === "password" ? { autoComplete: "off" } : {})}
     >
       <Label className="im-label">{label}</Label>
       <Input

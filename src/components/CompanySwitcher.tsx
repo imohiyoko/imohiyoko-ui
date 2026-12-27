@@ -48,13 +48,15 @@ export function CompanySwitcher({ companies, current, onSwitch }: CompanySwitche
         const to = k == null ? "" : String(k);
         if (!to || to === current) return;
         setPending(true);
-        onSwitch(to).then(
-          () => setPending(false),
-          () => {
-            setPending(false);
+        void (async () => {
+          try {
+            await onSwitch(to);
+          } catch {
             toast("会社を切り替えられませんでした。もう一度お試しください。");
-          },
-        );
+          } finally {
+            setPending(false);
+          }
+        })();
       }}
     >
       <AriaButton className="im-input im-select">
