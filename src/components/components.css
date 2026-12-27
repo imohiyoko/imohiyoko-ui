@@ -1,0 +1,115 @@
+/* 部品の見た目。色は palette.css の変数だけ、大きさは rem で書く（stylelint が止める）。
+   状態は React Aria が付ける data-* 属性（data-hovered・data-pressed・data-focus-visible など）で書く。
+   状態は色だけで示さない。印と言葉を必ず添える。 */
+
+.im-icon { width: 1em; height: 1em; fill: currentcolor; flex: none; align-self: center; }
+
+/* ボタン */
+.im-button {
+  font: inherit;
+  font-weight: 700;
+  min-height: 2.25rem;
+  padding: .25rem 1rem;
+  border-radius: .5rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.im-button[data-hovered], .im-button[data-pressed] { background: var(--accent-strong); border-color: var(--accent-strong); }
+.im-button[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.im-button-quiet { background: var(--panel); color: var(--ink); border-color: var(--edge); }
+.im-button-quiet[data-hovered], .im-button-quiet[data-pressed] { background: var(--accent-soft); color: var(--ink); border-color: var(--accent); }
+.im-button-danger { background: var(--panel); color: var(--bad); border-color: var(--bad); }
+.im-button-danger[data-hovered], .im-button-danger[data-pressed] { background: var(--bad-soft); color: var(--bad); border-color: var(--bad); }
+.im-button[data-disabled] { opacity: .5; cursor: not-allowed; }
+.im-button[data-pending] { cursor: progress; }
+
+/* 状態と札 */
+.im-status, .im-tag { display: inline-flex; align-items: baseline; gap: .3em; white-space: nowrap; }
+.im-status { font-weight: 700; }
+.im-tag { padding: .0625rem .5rem; border: 1px solid transparent; border-radius: .25rem; background: var(--accent-soft); font-size: .8125rem; }
+.im-ok { color: var(--ok); }
+.im-warn { color: var(--warn); }
+.im-bad { color: var(--bad); }
+.im-tag:is(.im-ok, .im-warn, .im-bad) { font-weight: 700; border-color: currentcolor; }
+.im-tag.im-ok { background: var(--ok-soft); }
+.im-tag.im-warn { background: var(--warn-soft); }
+.im-tag.im-bad { background: var(--bad-soft); }
+
+/* 入力欄 */
+.im-field { display: flex; flex-direction: column; gap: .2rem; }
+.im-label { font-size: .8125rem; color: var(--sub); }
+.im-input {
+  font: inherit;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: .25rem .625rem;
+  border: 1px solid var(--edge);
+  border-radius: .5rem;
+  background: var(--panel);
+  color: var(--ink);
+}
+.im-input[data-focused] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.im-input[data-invalid] { border-color: var(--bad); border-width: 2px; }
+.im-description { font-size: .8125rem; color: var(--sub); }
+.im-error { font-size: .8125rem; color: var(--bad); font-weight: 700; }
+.im-error::before { content: "！" / ""; }
+
+/* ダイアログ */
+.im-overlay { position: fixed; inset: 0; display: grid; place-items: center; background: rgb(0 0 0 / 50%); z-index: 100; }
+.im-modal { width: min(35rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow: auto; }
+.im-dialog { border: 1px solid var(--edge); border-radius: 1rem; background: var(--panel); color: var(--ink); padding: 1.5rem; outline: none; }
+.im-dialog-title { font-size: 1rem; margin: 0 0 .75rem; }
+.im-dialog-body { margin: 0 0 1rem; }
+.im-actions { display: flex; justify-content: flex-end; gap: .625rem; flex-wrap: wrap; }
+
+/* 表 */
+.im-table-wrap { overflow-x: auto; }
+.im-table { width: 100%; border-collapse: collapse; }
+.im-col { text-align: left; font-size: .75rem; font-weight: 700; color: var(--sub); background: var(--head); white-space: nowrap; padding: .625rem .75rem; border-bottom: 1px solid var(--line); }
+.im-col[data-allows-sorting] { cursor: pointer; }
+.im-col[data-focus-visible], .im-cell[data-focus-visible], .im-row[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: -3px; }
+.im-col-head { display: inline-flex; gap: .3em; align-items: baseline; }
+.im-sort { font-size: .625rem; }
+.im-cell { padding: .625rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.im-row[data-hovered] { background: var(--accent-soft); }
+.im-row[data-selected] { background: var(--accent-soft); box-shadow: inset .25rem 0 0 var(--accent); }
+.im-row[data-href], .im-row[data-action] { cursor: pointer; }
+.im-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.im-empty { color: var(--sub); margin: .5rem 0; }
+.im-more { display: flex; justify-content: center; padding-top: .75rem; }
+
+/* 表示設定 */
+.im-choices { display: flex; flex-direction: column; margin: 0 0 1rem; }
+.im-legend { font-weight: 700; margin-bottom: .25rem; }
+.im-choice { display: flex; align-items: center; gap: .625rem; padding: .375rem .5rem; border-radius: .5rem; cursor: pointer; }
+.im-choice::before {
+  content: "";
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+  border: 2px solid var(--edge);
+  border-radius: 50%;
+  background: var(--panel);
+}
+.im-choice[data-selected] { background: var(--accent-soft); }
+.im-choice[data-selected]::before { border: .35rem solid var(--accent); }
+.im-choice[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.im-sub { display: block; color: var(--sub); font-size: .8125rem; }
+.im-samples { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .5rem; }
+
+@media (prefers-contrast: more) {
+  .im-tag, .im-col, .im-cell { border-color: var(--edge); }
+  .im-label, .im-description, .im-col, .im-sub, .im-empty { color: var(--ink); }
+}
+
+@media (pointer: coarse) {
+  .im-button, .im-input { min-height: 2.75rem; }
+}
+
+@media (forced-colors: active) {
+  .im-choice[data-selected]::before { border-color: Highlight; }
+  .im-row[data-selected] { outline: 2px solid Highlight; }
+}

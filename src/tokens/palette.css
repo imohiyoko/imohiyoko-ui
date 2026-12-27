@@ -1,0 +1,77 @@
+/* 標準 UI の配色。見え方（data-vision）5種類 × 明るさ（data-scheme）2種類の組。
+   見え方：standard 標準、p 赤が暗く見える、d 赤と緑が近く見える、t 青と黄が近く見える、a 色を使わない（明るさの差だけ）
+   値を変えたら make check を通す（tests/palette.test.ts）。文字と背景の明るさの差と、その見え方で状態の色どうしが見分けられることを確かめている。
+   標準は、色覚の設定をまだ選んでいない人も使うので、p・d・t の見え方でも見分けられるようにしている。
+
+   bg 地、panel 面、head 表の見出し、ink 文字、sub 補足の文字、line 飾りの線、edge 入力欄の枠、
+   accent 主な操作とリンク、accent-strong その上にカーソルがあるとき、on-accent その上の文字、accent-soft 淡い面、focus 操作中の枠、
+   ok 完了・受注、warn 期限が近い・注意、bad 期限切れ・失注・エラー（-soft はその淡い面） */
+
+:root, [data-scheme="light"][data-vision="standard"] {
+  color-scheme: light;
+  --bg: #f4f5f8; --panel: #ffffff; --head: #eceef3; --ink: #23262d; --sub: #575d69; --line: #d9dce3; --edge: #7f8592;
+  --accent: #2558c4; --accent-strong: #1b4196; --on-accent: #ffffff; --accent-soft: #e4ecfc; --focus: #2558c4;
+  --ok: #006b66; --ok-soft: #dbf2f0; --warn: #855300; --warn-soft: #fff0d3; --bad: #8c0d26; --bad-soft: #fde7e9;
+}
+[data-scheme="dark"][data-vision="standard"] {
+  color-scheme: dark;
+  --bg: #14161b; --panel: #1e2128; --head: #282c35; --ink: #e8eaef; --sub: #a9afbb; --line: #383d48; --edge: #7c8391;
+  --accent: #8ab2ff; --accent-strong: #b3ccff; --on-accent: #10203f; --accent-soft: #25355a; --focus: #8ab2ff;
+  --ok: #58dfc6; --ok-soft: #163b31; --warn: #f5c04f; --warn-soft: #42330f; --bad: #ff6f7d; --bad-soft: #4d2027;
+}
+
+/* P型：赤が暗く沈むので、赤は使わず、完了を青、注意を黄、期限切れを暗い（ダークでは明るい）朱にする */
+[data-scheme="light"][data-vision="p"] {
+  color-scheme: light;
+  --bg: #f4f5f8; --panel: #ffffff; --head: #eceef3; --ink: #23262d; --sub: #575d69; --line: #d9dce3; --edge: #7f8592;
+  --accent: #1f55c0; --accent-strong: #173f91; --on-accent: #ffffff; --accent-soft: #e2ebfd; --focus: #1f55c0;
+  --ok: #0a62c9; --ok-soft: #e0edff; --warn: #7a6000; --warn-soft: #fff4c2; --bad: #8f2300; --bad-soft: #ffe8dc;
+}
+[data-scheme="dark"][data-vision="p"] {
+  color-scheme: dark;
+  --bg: #14161b; --panel: #1e2128; --head: #282c35; --ink: #e8eaef; --sub: #a9afbb; --line: #383d48; --edge: #7c8391;
+  --accent: #8ab2ff; --accent-strong: #b3ccff; --on-accent: #10203f; --accent-soft: #25355a; --focus: #8ab2ff;
+  --ok: #7db4ff; --ok-soft: #1c355c; --warn: #ffe27a; --warn-soft: #453a0c; --bad: #ff8a4f; --bad-soft: #52270f;
+}
+
+/* D型：赤と緑の差が消えるので、P型と同じく青・黄・朱で分ける。赤は暗くならないので、朱を少し赤に寄せられる */
+[data-scheme="light"][data-vision="d"] {
+  color-scheme: light;
+  --bg: #f4f5f8; --panel: #ffffff; --head: #eceef3; --ink: #23262d; --sub: #575d69; --line: #d9dce3; --edge: #7f8592;
+  --accent: #1f55c0; --accent-strong: #173f91; --on-accent: #ffffff; --accent-soft: #e2ebfd; --focus: #1f55c0;
+  --ok: #0a62c9; --ok-soft: #e0edff; --warn: #7d5e00; --warn-soft: #fff4c2; --bad: #6b0a12; --bad-soft: #ffe6e0;
+}
+[data-scheme="dark"][data-vision="d"] {
+  color-scheme: dark;
+  --bg: #14161b; --panel: #1e2128; --head: #282c35; --ink: #e8eaef; --sub: #a9afbb; --line: #383d48; --edge: #7c8391;
+  --accent: #8ab2ff; --accent-strong: #b3ccff; --on-accent: #10203f; --accent-soft: #25355a; --focus: #8ab2ff;
+  --ok: #7db4ff; --ok-soft: #1c355c; --warn: #ffe27a; --warn-soft: #453a0c; --bad: #ff7a5c; --bad-soft: #542318;
+}
+
+/* T型：青と緑、黄と桃が近く見えるので、主な色を青緑、期限切れを赤にし、注意は明るさで離す */
+[data-scheme="light"][data-vision="t"] {
+  color-scheme: light;
+  --bg: #f6f5f4; --panel: #ffffff; --head: #efedeb; --ink: #282523; --sub: #605a56; --line: #dedad6; --edge: #87807b;
+  --accent: #006a70; --accent-strong: #004e53; --on-accent: #ffffff; --accent-soft: #dcf1f2; --focus: #006a70;
+  --ok: #007078; --ok-soft: #dcf3f4; --warn: #5c4a33; --warn-soft: #f3ebdf; --bad: #c8102e; --bad-soft: #fee6e8;
+}
+[data-scheme="dark"][data-vision="t"] {
+  color-scheme: dark;
+  --bg: #181615; --panel: #23201e; --head: #2e2a28; --ink: #edeae7; --sub: #b4ada8; --line: #423d39; --edge: #8a827c;
+  --accent: #5fd0d6; --accent-strong: #98e6ea; --on-accent: #04292b; --accent-soft: #17434a; --focus: #5fd0d6;
+  --ok: #4fc9d0; --ok-soft: #123f43; --warn: #f7e3c4; --warn-soft: #463b2c; --bad: #ff7d87; --bad-soft: #551f26;
+}
+
+/* A型：色を使わず、明るさの差だけで分ける。まぶしさを感じやすいので、真っ白な面と真っ白な文字を避ける */
+[data-scheme="light"][data-vision="a"] {
+  color-scheme: light;
+  --bg: #e4e4e4; --panel: #f2f2f2; --head: #dcdcdc; --ink: #1c1c1c; --sub: #4a4a4a; --line: #c6c6c6; --edge: #6e6e6e;
+  --accent: #303030; --accent-strong: #0c0c0c; --on-accent: #f7f7f7; --accent-soft: #dadada; --focus: #000000;
+  --ok: #5f5f5f; --ok-soft: #ececec; --warn: #3a3a3a; --warn-soft: #dedede; --bad: #000000; --bad-soft: #cccccc;
+}
+[data-scheme="dark"][data-vision="a"] {
+  color-scheme: dark;
+  --bg: #0e0e0e; --panel: #191919; --head: #242424; --ink: #d6d6d6; --sub: #a6a6a6; --line: #363636; --edge: #7c7c7c;
+  --accent: #cfcfcf; --accent-strong: #ebebeb; --on-accent: #141414; --accent-soft: #333333; --focus: #ebebeb;
+  --ok: #929292; --ok-soft: #1f1f1f; --warn: #bdbdbd; --warn-soft: #333333; --bad: #f0f0f0; --bad-soft: #454545;
+}
