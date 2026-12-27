@@ -1,0 +1,121 @@
+// API の呼び出し。画面は Go のサーバー（BFF）の API を呼ぶだけにする（判定は API がする。AGENTS.md）。
+// ここで持つのは、呼び方・続きの読み方・失敗を利用者の言葉に直すことだけ。
+
+/** API が返す失敗の形（{ message, reasons }）。 */
+export interface ApiErrorBody {
+  message?: string;
+  reasons?: string[];
+}
+
+export interface ClientOptions {
+  /** 入力の誤り（400）を伝えるときの項目の名前。API の message の先頭の語（項目の名前）から引く。 */
+  fields?: Record<string, string>;
+  /** API が返す理由（reasons の先頭）ごとの言葉。あれば、状態ごとの言葉より先に使う。 */
+  reasons?: Record<string, string>;
+  /** 401 のとき。ふつうはログインの画面へ送る（既定）。 */
+  onUnauthorized?: () => never | Promise<never>;
+  /** テストで差し替える。 */
+  fetch?: typeof fetch;
+}
+
+const STATUS_TEXT: Record<number, string> = {
+  403: "この操作をする権限がありません。会社の管理者に確認してください。",
+  404: "見つかりませんでした。消された可能性があります。",
+  409: "ほかの人が先に変更しました。画面を読み込み直してから、もう一度お試しください。",
+  429: "操作が続いています。少し待ってからお試しください。",
+};
+
+/** 通信そのものに失敗したときの言葉。 */
+export const NETWORK_ERROR_TEXT = "通信に失敗しました。時間をおいてお試しください。";
+
+/** API が失敗を返した。message は利用者にそのまま見せてよい言葉。 */
+export class ApiError extends Error {
+  readonly status: number;
+  /** API が返した理由（reasons の先頭）。 */
+  readonly code: string | undefined;
+
+  constructor(status: number, body: ApiErrorBody, options: Pick<ClientOptions, "fields" | "reasons"> = {}) {
+    const code = body.reasons?.[0];
+    super((code && options.reasons?.[code]) || statusText(status, body, options.fields ?? {}));
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
+function statusText(status: number, body: ApiErrorBody, fields: Record<string, string>): string {
+  if (status === 400) {
+    const word = /^(\w+)/.exec(body.message ?? "")?.[1];
+    const field = word ? fields[word] : undefined;
+    return field ? `「${field}」の内容を確かめてください。` : "入力の内容を確かめてください。";
+  }
+  return STATUS_TEXT[status] ?? NETWORK_ERROR_TEXT;
+}
+
+/** 利用者に見せる失敗の理由。ApiError でなければ通信の失敗として扱う。 */
+export function errorText(e: unknown): string {
+  return e instanceof ApiError ? e.message : NETWORK_ERROR_TEXT;
+}
+
+/** ログインの画面へ送る。戻り先は今の画面。画面が移るまで先に進めない。 */
+export function redirectToLogin(): Promise<never> {
+  location.assign("/auth/login?return_to=" + encodeURIComponent(location.pathname + location.search + location.hash));
+  return new Promise<never>(() => {});
+}
+
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+export type Api = <T = unknown>(method: Method, path: string, body?: unknown) => Promise<T>;
+
+/** base（/api/crm など）を呼ぶ関数を作る。JSON を送り、JSON を受ける。 */
+export function createClient(base: string, options: ClientOptions = {}): Api {
+  const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
+  const unauthorized = options.onUnauthorized ?? redirectToLogin;
+  return async <T>(method: Method, path: string, body?: unknown): Promise<T> => {
+    const init: RequestInit = { method, headers: { Accept: "application/json" } };
+    if (body !== undefined) {
+      init.headers = { ...init.headers, "Content-Type": "application/json" };
+      init.body = JSON.stringify(body);
+    }
+    const r = await doFetch(base + path, init);
+    if (r.status === 401) return unauthorized();
+    const data: unknown = r.status === 204 ? {} : await r.json().catch(() => ({}));
+    if (!r.ok) throw new ApiError(r.status, data as ApiErrorBody, options);
+    return data as T;
+  };
+}
+
+/** 空の値を除いて、問い合わせの文字列（?a=1&b=2）を作る。何もなければ空文字。 */
+export function query(params: Record<string, string | number | boolean | null | undefined>): string {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== "" && v !== undefined && v !== null) q.append(k, String(v));
+  const s = q.toString();
+  return s ? "?" + s : "";
+}
+
+/** path/ID/rest。ID は必ず符号化する（ID に / や ? が入っても、別の所を指さない）。 */
+export function at(path: string, id: string, rest = ""): string {
+  return `${path}/${encodeURIComponent(id)}${rest}`;
+}
+
+/** カーソルで続きを読む一覧の 1 ページ。 */
+export interface Page<T> {
+  items: T[];
+  next_cursor?: string;
+}
+
+/** 一覧の続きをすべて読む（選択肢やかんばんに使う）。max 件で止め、止めたかどうかを返す。 */
+export async function fetchAll<T>(
+  api: Api,
+  path: string,
+  params: Record<string, string | number | undefined> = {},
+  max = 1000,
+): Promise<{ items: T[]; truncated: boolean }> {
+  const items: T[] = [];
+  let after = "";
+  do {
+    const p = await api<Page<T>>("GET", path + query({ ...params, limit: 200, after }));
+    items.push(...p.items);
+    after = p.next_cursor ?? "";
+  } while (after && items.length < max);
+  return { items, truncated: Boolean(after) };
+}

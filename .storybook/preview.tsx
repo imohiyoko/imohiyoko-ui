@@ -5,12 +5,24 @@ import "../src/tokens/base.css";
 import "../src/components/components.css";
 
 // 見本の切り替え（globals）が変わったときだけ、表示設定に渡す。表示設定のダイアログで選んだ値を上書きしない。
-function Frame({ scheme, vision, children }: { scheme: string; vision: string; children: ReactNode }) {
+// 画面の枠（AppShell）の見本は、自分で main を持つので、ここでは main で包まない（main が 2 つになるため）。
+function Frame({
+  scheme,
+  vision,
+  shell,
+  children,
+}: {
+  scheme: string;
+  vision: string;
+  shell: boolean;
+  children: ReactNode;
+}) {
   useLayoutEffect(() => {
     document.documentElement.lang = "ja";
     document.documentElement.dataset.scheme = scheme;
     document.documentElement.dataset.vision = vision;
   }, [scheme, vision]);
+  if (shell) return <>{children}</>;
   return <main style={{ padding: "1.5rem" }}>{children}</main>;
 }
 
@@ -29,7 +41,11 @@ const preview: Preview = {
   initialGlobals: { scheme: "light", vision: "standard" },
   decorators: [
     (Story, context) => (
-      <Frame scheme={String(context.globals.scheme ?? "light")} vision={String(context.globals.vision ?? "standard")}>
+      <Frame
+        scheme={String(context.globals.scheme ?? "light")}
+        vision={String(context.globals.vision ?? "standard")}
+        shell={context.parameters.shell === true}
+      >
         <Story />
       </Frame>
     ),
