@@ -1,5 +1,5 @@
 // 配色の検査。suite の internal/web/palette_test.go から移した。
-// 見え方 5 種類 × 明るさ 2 種類のすべてで、WCAG 2.2 のコントラスト比と、状態の 3 色の見分けやすさを確かめる。
+// 見え方 6 種類（複数の型を含む）× 明るさ 2 種類のすべてで、WCAG 2.2 のコントラスト比と、状態の 3 色の見分けやすさを確かめる。
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
@@ -34,6 +34,16 @@ const visions: Record<string, Matrix> = {
   a: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]],
 };
 
+const mul = (a: Matrix, b: Matrix): Matrix =>
+  a.map((row) => [0, 1, 2].map((j) => row[0] * b[0][j]! + row[1] * b[1][j]! + row[2] * b[2][j]!)) as Matrix;
+
+// 型を2つあわせ持つ見え方の再現。2つの行列を重ねる（近似）。
+const combined: Record<string, Matrix> = {
+  "p+t": mul(visions.p!, visions.t!),
+  "d+t": mul(visions.d!, visions.t!),
+  "p+d": mul(visions.p!, visions.d!),
+};
+
 const toLMS: Matrix = [
   [0.4122214708, 0.5363325363, 0.0514459929],
   [0.2119034982, 0.6806995451, 0.1073969566],
@@ -60,9 +70,9 @@ const css = readFileSync(new URL("../src/tokens/palette.css", import.meta.url), 
 const blocks = [...css.matchAll(/\[data-scheme="(\w+)"\]\[data-vision="(\w+)"\] \{([^}]*)\}/g)];
 
 describe("配色", () => {
-  test("見え方 5 種類 × 明るさ 2 種類がそろっている", () => {
+  test("見え方 6 種類 × 明るさ 2 種類がそろっている", () => {
     const seen = new Set(blocks.map((b) => `${b[1]} ${b[2]}`));
-    for (const v of Object.keys(visions)) for (const s of ["light", "dark"]) expect(seen).toContain(`${s} ${v}`);
+    for (const v of [...Object.keys(visions), "multi"]) for (const s of ["light", "dark"]) expect(seen).toContain(`${s} ${v}`);
   });
 
   for (const [, scheme, vision, body] of blocks) {
@@ -92,10 +102,14 @@ describe("配色", () => {
         atLeast(4.5, s, "bg", "panel", "head", `${s}-soft`);
         for (const other of status.slice(i + 1)) {
           // 標準は、設定をまだ選んでいない人も使うので、ほかの見え方でも確かめる
-          const as: Record<string, number> = { [vision!]: 12 };
+          // 複数の型は、1つずつの型と、2つを重ねたすべての組み合わせで確かめる
+          const as: Record<string, number> =
+            vision === "multi"
+              ? { standard: 10, p: 10, d: 10, t: 10, a: 10, "p+t": 10, "d+t": 10, "p+d": 10 }
+              : { [vision!]: 12 };
           if (vision === "standard") Object.assign(as, { p: 8, d: 8, t: 8 });
           for (const [v, want] of Object.entries(as)) {
-            const got = difference(visions[v]!, get(s), get(other));
+            const got = difference(visions[v] ?? combined[v]!, get(s), get(other));
             if (got < want) errors.push(`${v} の見え方で、--${s} と --${other} の差が ${got.toFixed(1)}（${want} 以上が必要）`);
           }
         }

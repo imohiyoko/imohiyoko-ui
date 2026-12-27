@@ -23,7 +23,7 @@ const preview: Preview = {
     },
     vision: {
       description: "色の見え方",
-      toolbar: { title: "見え方", items: ["standard", "p", "d", "t", "a"], dynamicTitle: true },
+      toolbar: { title: "見え方", items: ["standard", "p", "d", "t", "a", "multi"], dynamicTitle: true },
     },
   },
   initialGlobals: { scheme: "light", vision: "standard" },

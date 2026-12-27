@@ -16,3 +16,15 @@ for (const scheme of ["light", "dark"]) {
     });
   }
 }
+
+// 配色ごとのコントラストは tests/palette.test.ts で確かめる。ここでは状態の札を、すべての配色で axe にかける
+const statusStory = stories.find((s) => s.id === "部品-status-と-tag--all");
+for (const vision of ["p", "d", "t", "a", "multi"]) {
+  for (const scheme of ["light", "dark"]) {
+    test(`axe: 状態の札（${vision}・${scheme}）`, async ({ page }) => {
+      test.skip(!statusStory, "状態の札の見本がない");
+      await openStory(page, statusStory!.id, `scheme:${scheme};vision:${vision}`);
+      await expectNoViolations(page);
+    });
+  }
+}
