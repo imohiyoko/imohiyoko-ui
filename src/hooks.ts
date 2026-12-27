@@ -41,8 +41,10 @@ export interface CursorList<T> {
   /** 続きの読み込みの途中。 */
   isLoadingMore: boolean;
   hasMore: boolean;
+  /** 受けた失敗（ErrorNotice に渡す）。なければ null。 */
+  error: unknown;
   /** 利用者に見せる失敗の理由。なければ ""。 */
-  error: string;
+  errorMessage: string;
   loadMore: () => void;
   reload: () => void;
 }
@@ -54,11 +56,11 @@ export interface CursorList<T> {
 export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps: readonly unknown[]): CursorList<T> {
   const [reloads, setReloads] = useState(0);
   const key = JSON.stringify([deps, reloads]);
-  const [state, setState] = useState<{ key: string; items: T[]; after: string; error: string }>({
+  const [state, setState] = useState<{ key: string; items: T[]; after: string; error: unknown }>({
     key: "",
     items: [],
     after: "",
-    error: "",
+    error: null,
   });
   const [moreFor, setMoreFor] = useState(""); // 続きを読んでいる一覧の key
   const loadRef = useRef(load);
@@ -69,8 +71,8 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
   useEffect(() => {
     let live = true;
     loadRef.current("").then(
-      (p) => live && setState({ key, items: p.items, after: p.next_cursor ?? "", error: "" }),
-      (e: unknown) => live && setState({ key, items: [], after: "", error: errorText(e) }),
+      (p) => live && setState({ key, items: p.items, after: p.next_cursor ?? "", error: null }),
+      (e: unknown) => live && setState({ key, items: [], after: "", error: e }),
     );
     return () => {
       live = false;
@@ -85,12 +87,12 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
     loadRef.current(state.after).then(
       (p) => {
         setState((old) =>
-          old.key === key ? { key, items: [...old.items, ...p.items], after: p.next_cursor ?? "", error: "" } : old,
+          old.key === key ? { key, items: [...old.items, ...p.items], after: p.next_cursor ?? "", error: null } : old,
         );
         setMoreFor("");
       },
       (e: unknown) => {
-        setState((old) => (old.key === key ? { ...old, error: errorText(e) } : old));
+        setState((old) => (old.key === key ? { ...old, error: e } : old));
         setMoreFor("");
       },
     );
@@ -101,7 +103,8 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
     isLoading: !current,
     isLoadingMore,
     hasMore: current && Boolean(state.after),
-    error: current ? state.error : "",
+    error: current ? state.error : null,
+    errorMessage: current && state.error != null ? errorText(state.error) : "",
     loadMore,
     reload: () => setReloads((n) => n + 1),
   };

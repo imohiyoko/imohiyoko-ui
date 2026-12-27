@@ -7,7 +7,7 @@ import { Button } from "./Button";
 import { DataTable } from "./DataTable";
 import { ConfirmDialog } from "./Dialog";
 import { FormDialog } from "./FormDialog";
-import { Notice, Panel } from "./Panel";
+import { ErrorNotice, Panel } from "./Panel";
 import { Tag } from "./Status";
 import { useToast } from "./Toast";
 
@@ -41,12 +41,7 @@ function People() {
   const toast = useToast();
   const list = useCursorList(listPeople, []);
   const [removing, setRemoving] = useState<Employee | null>(null);
-  if (list.error && list.items.length === 0)
-    return (
-      <Notice title="表示できませんでした" onRetry={list.reload}>
-        {list.error}
-      </Notice>
-    );
+  if (list.error != null && list.items.length === 0) return <ErrorNotice error={list.error} onRetry={list.reload} />;
   return (
     <>
       <h1>社員</h1>
@@ -104,6 +99,9 @@ function People() {
           {...(list.hasMore ? { onLoadMore: list.loadMore } : {})}
           isLoadingMore={list.isLoadingMore}
         />
+        <p className="im-form-error" role="alert">
+          {list.errorMessage}
+        </p>
       </Panel>
       <ConfirmDialog
         isOpen={removing !== null}

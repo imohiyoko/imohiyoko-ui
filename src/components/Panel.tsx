@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from "react";
+import { ApiError, errorText } from "../api/client";
 import { Button } from "./Button";
 
 export interface PanelProps {
@@ -48,5 +49,36 @@ export function Notice({ title, children, onRetry, retryLabel = "もう一度読
         </Button>
       )}
     </div>
+  );
+}
+
+const ERROR_TITLES: Record<number, string> = {
+  403: "この画面を見る権限がありません",
+  404: "見つかりませんでした",
+};
+
+export interface ErrorNoticeProps {
+  /** 受けた失敗（ApiError ならその状態と言葉を使う。ほかは通信の失敗として扱う）。 */
+  error: unknown;
+  /** 読み込み直す。権限がない・見つからないときは、読み込み直しても変わらないので出さない。 */
+  onRetry?: () => void;
+  /** 見つからないときなどに出す、戻り先のリンク。 */
+  back?: { href: string; label: string };
+}
+
+/** 画面全体のエラー。権限がない・見つからない・通信の失敗を、同じ形で伝える（ログイン切れはログインへ送る）。 */
+export function ErrorNotice({ error, onRetry, back }: ErrorNoticeProps) {
+  const status = error instanceof ApiError ? error.status : 0;
+  const title = ERROR_TITLES[status] ?? "表示できませんでした";
+  const retry = status === 403 || status === 404 ? undefined : onRetry;
+  return (
+    <Notice title={title} {...(retry ? { onRetry: retry } : {})}>
+      <p>{errorText(error)}</p>
+      {back && (
+        <p>
+          <a href={back.href}>{back.label}</a>
+        </p>
+      )}
+    </Notice>
   );
 }
