@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ApiError } from "../api/client";
 import { Button } from "./Button";
 import { ConfirmDialog, Dialog } from "./Dialog";
 import { DisplaySettings } from "./DisplaySettings";
@@ -43,6 +44,29 @@ export const Confirm: Story = {
       onConfirm={() => {}}
     >
       株式会社サンプルと、その担当者・商談の記録が消えます。元に戻せません。
+    </ConfirmDialog>
+  ),
+};
+
+/** 確定に失敗すると、閉じずに理由を出す。 */
+export const ConfirmError: Story = {
+  args: { title: "", trigger: <span />, children: null },
+  render: () => (
+    <ConfirmDialog
+      trigger={<Button variant="danger">部署を削除する</Button>}
+      title="開発部を削除しますか"
+      confirmLabel="削除する"
+      tone="danger"
+      onConfirm={async () => {
+        await new Promise((r) => setTimeout(r, 100));
+        throw new ApiError(
+          409,
+          { reasons: ["has_members"] },
+          { reasons: { has_members: "所属している社員がいるため削除できません。" } },
+        );
+      }}
+    >
+      元に戻せません。
     </ConfirmDialog>
   ),
 };

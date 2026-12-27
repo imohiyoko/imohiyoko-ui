@@ -117,3 +117,48 @@
   .im-choice[data-selected]::before { border-color: Highlight; }
   .im-row[data-selected] { outline: 2px solid Highlight; }
 }
+
+/* 選択肢・複数行 */
+.im-select { display: flex; align-items: center; justify-content: space-between; gap: .5rem; text-align: left; cursor: pointer; }
+.im-select[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.im-select-value[data-placeholder] { color: var(--sub); }
+.im-select-mark { color: var(--sub); }
+.im-popover { min-width: var(--trigger-width); max-height: 18rem; overflow: auto; border: 1px solid var(--edge); border-radius: .5rem; background: var(--panel); color: var(--ink); box-shadow: 0 .25rem 1rem rgb(0 0 0 / 20%); }
+.im-listbox { outline: none; padding: .25rem; }
+.im-option { padding: .375rem .625rem; border-radius: .375rem; cursor: pointer; outline: none; }
+.im-option[data-focused] { background: var(--accent-soft); }
+.im-option[data-focus-visible] { outline: 3px solid var(--focus); outline-offset: -3px; }
+.im-option[data-selected] { font-weight: 700; }
+.im-option[data-selected]::before { content: "✓ " / ""; }
+.im-textarea { min-height: 6rem; resize: vertical; }
+
+/* 入力のダイアログ */
+.im-form { display: flex; flex-direction: column; }
+.im-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem 1rem; margin-bottom: .75rem; }
+.im-wide { grid-column: 1 / -1; }
+.im-form-error { margin: 0 0 .75rem; color: var(--bad); font-weight: 700; }
+.im-form-error:empty { display: none; }
+.im-form-error:not(:empty)::before { content: "！" / ""; }
+
+/* まとまり・知らせ */
+.im-panel { border: 1px solid var(--line); border-radius: .75rem; background: var(--panel); padding: 1rem 1.25rem; margin: 0 0 1rem; }
+.im-panel-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+.im-panel-title { flex: 1; margin: 0; }
+.im-notice { max-width: 40rem; margin: 3rem auto; text-align: center; }
+.im-notice-title { margin-bottom: .75rem; }
+.im-notice-body { color: var(--sub); margin-bottom: 1rem; }
+.im-toast { position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 2rem); padding: .625rem 1rem; border-radius: .5rem; background: var(--ink); color: var(--bg); z-index: 200; }
+.im-toast[data-empty] { padding: 0; }
+
+/* 画面の枠 */
+.im-skip { position: absolute; left: .5rem; top: -3rem; padding: .5rem .75rem; background: var(--panel); color: var(--accent); border-radius: .5rem; z-index: 300; }
+.im-skip:focus { top: .5rem; }
+.im-top { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .5rem 1.25rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+.im-services, .im-nav { display: flex; flex-wrap: wrap; gap: .25rem; }
+.im-services { padding-right: 1.25rem; border-right: 1px solid var(--line); font-weight: 700; }
+.im-services a, .im-nav a { padding: .375rem .625rem; border-radius: .5rem; color: var(--ink); text-decoration: none; }
+.im-services a:hover, .im-nav a:hover { background: var(--accent-soft); color: var(--ink); }
+.im-services a[aria-current], .im-nav a[aria-current] { background: var(--accent-soft); color: var(--accent-strong); font-weight: 700; box-shadow: inset 0 -.1875rem 0 var(--accent); }
+.im-me { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.im-user { color: var(--sub); overflow-wrap: anywhere; }
+.im-main { padding: 1.25rem; max-width: 80rem; margin: 0 auto; outline: none; }

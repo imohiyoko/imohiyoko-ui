@@ -1,4 +1,5 @@
-import type { ReactElement, ReactNode } from "react";
+import { useState, type ReactElement, type ReactNode } from "react";
+import { errorText } from "../api/client";
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
 import { Button } from "./Button";
 
@@ -37,7 +38,10 @@ export function Dialog({ trigger, title, children, isDismissable = true }: Dialo
 }
 
 export interface ConfirmDialogProps {
-  trigger: ReactElement;
+  /** 開くきっかけ。なければ isOpen と onOpenChange で開け閉めする。 */
+  trigger?: ReactElement;
+  isOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
   title: string;
   /** 何が起きるか。取り消せるかどうかも書く。 */
   children: ReactNode;
@@ -46,50 +50,75 @@ export interface ConfirmDialogProps {
   cancelLabel?: string;
   /** 取り消せない操作なら danger。 */
   tone?: "primary" | "danger";
-  onConfirm: () => void;
+  /** 確定する。Promise を返せば終わるまで待ち、例外を投げたら開いたまま理由を出す。 */
+  onConfirm: () => void | Promise<void>;
 }
 
 /** 確認の段。最初のフォーカスは取り消しのボタンに置く（誤って確定しないため）。 */
-export function ConfirmDialog({
-  trigger,
+export function ConfirmDialog({ trigger, isOpen, onOpenChange, ...props }: ConfirmDialogProps) {
+  const overlay = (
+    <ModalOverlay
+      className="im-overlay"
+      isDismissable={false}
+      {...(isOpen !== undefined ? { isOpen } : {})}
+      {...(onOpenChange ? { onOpenChange } : {})}
+    >
+      <Modal className="im-modal">
+        <AriaDialog role="alertdialog" className="im-dialog">
+          {({ close }) => <ConfirmBody {...props} close={close} />}
+        </AriaDialog>
+      </Modal>
+    </ModalOverlay>
+  );
+  if (!trigger) return overlay;
+  return (
+    <DialogTrigger>
+      {trigger}
+      {overlay}
+    </DialogTrigger>
+  );
+}
+
+function ConfirmBody({
   title,
   children,
   confirmLabel,
   cancelLabel = "やめる",
   tone = "primary",
   onConfirm,
-}: ConfirmDialogProps) {
+  close,
+}: Omit<ConfirmDialogProps, "trigger" | "isOpen" | "onOpenChange"> & { close: () => void }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  async function confirm() {
+    setPending(true);
+    setError("");
+    try {
+      await onConfirm();
+      close();
+    } catch (e) {
+      setError(errorText(e));
+    } finally {
+      setPending(false);
+    }
+  }
   return (
-    <DialogTrigger>
-      {trigger}
-      <ModalOverlay className="im-overlay" isDismissable={false}>
-        <Modal className="im-modal">
-          <AriaDialog role="alertdialog" className="im-dialog">
-            {({ close }) => (
-              <>
-                <Heading slot="title" className="im-dialog-title">
-                  {title}
-                </Heading>
-                <div className="im-dialog-body">{children}</div>
-                <div className="im-actions">
-                  <Button variant="quiet" onPress={close} autoFocus>
-                    {cancelLabel}
-                  </Button>
-                  <Button
-                    variant={tone}
-                    onPress={() => {
-                      onConfirm();
-                      close();
-                    }}
-                  >
-                    {confirmLabel}
-                  </Button>
-                </div>
-              </>
-            )}
-          </AriaDialog>
-        </Modal>
-      </ModalOverlay>
-    </DialogTrigger>
+    <>
+      <Heading slot="title" className="im-dialog-title">
+        {title}
+      </Heading>
+      <div className="im-dialog-body">{children}</div>
+      <p className="im-form-error" role="alert">
+        {error}
+      </p>
+      <div className="im-actions">
+        <Button variant="quiet" onPress={close} autoFocus isDisabled={pending}>
+          {cancelLabel}
+        </Button>
+        <Button variant={tone} onPress={() => void confirm()} isPending={pending}>
+          {confirmLabel}
+        </Button>
+      </div>
+    </>
   );
 }

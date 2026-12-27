@@ -79,3 +79,73 @@ test("入力欄：エラーを入力欄に結び付けて読み上げる", async
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(input).toHaveAccessibleDescription(/メールの形ではありません/);
 });
+
+test("入力のダイアログ：必須が空なら送らずに入力欄で伝え、選択肢はキーボードで選べる", async ({ page }) => {
+  await openStory(page, "部品-formdialog--all-fields");
+  await page.getByRole("button", { name: "商談を足す" }).click();
+  const dialog = page.getByRole("dialog", { name: "商談を足す" });
+  await expect(dialog.getByRole("textbox", { name: /商談の名前/ })).toBeFocused();
+  await page.getByRole("button", { name: "足す", exact: true }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("textbox", { name: /商談の名前/ })).toHaveAttribute("aria-invalid", "true");
+  await expectNoViolations(page);
+  await dialog.getByRole("textbox", { name: /商談の名前/ }).fill("新しい商談");
+  const stage = dialog.getByRole("button", { name: /段階/ });
+  await stage.focus();
+  await page.keyboard.press("Enter");
+  const listbox = page.getByRole("listbox");
+  await expect(listbox).toBeVisible();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(stage).toContainText("提案");
+  await expect(stage).toBeFocused();
+  await page.getByRole("button", { name: "足す", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "商談を足す" })).toBeFocused();
+});
+
+test("入力のダイアログ：保存に失敗したら閉じずに理由を読み上げる", async ({ page }) => {
+  await openStory(page, "部品-formdialog--save-error");
+  await page.getByRole("button", { name: "名前を変える" }).click();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "取引先の名前を変える" });
+  await expect(dialog.getByRole("alert")).toHaveText(/ほかの人が先に変更しました/);
+  await expect(dialog).toBeVisible();
+  await expectNoViolations(page);
+});
+
+test("確認の段：確定に失敗したら閉じずに理由を出す", async ({ page }) => {
+  await openStory(page, "部品-dialog--confirm-error");
+  await page.getByRole("button", { name: "部署を削除する" }).click();
+  const dialog = page.getByRole("alertdialog", { name: "開発部を削除しますか" });
+  await dialog.getByRole("button", { name: "削除する" }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(/所属している社員がいるため/);
+  await expect(dialog).toBeVisible();
+});
+
+test("画面の枠：本文へ移り、メニューで画面を変えると本文にフォーカスが移る。続きを読める", async ({ page }) => {
+  await openStory(page, "画面-appshell--hr-screen");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "本文へ移る" });
+  await expect(skip).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  const nav = page.getByRole("navigation", { name: "メニュー" });
+  await expect(nav.getByRole("link", { name: "社員" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "サービス" }).getByRole("link", { name: "人事" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const table = page.getByRole("grid", { name: "社員の一覧" });
+  await expect(table.getByRole("row")).toHaveCount(21);
+  await page.getByRole("button", { name: "もっと見る" }).click();
+  await expect(table.getByRole("row")).toHaveCount(41);
+  await expectNoViolations(page);
+  await page.getByRole("button", { name: "社員 1を削除する" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "削除する" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "社員 1を削除しました" })).toBeVisible();
+  await nav.getByRole("link", { name: "組織" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "組織" })).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(nav.getByRole("link", { name: "組織" })).toHaveAttribute("aria-current", "page");
+});
