@@ -14,7 +14,7 @@
 版は [Releases](https://github.com/imohiyoko/imohiyoko-ui/releases) に、ビルド済みの包み（`.tgz`）として置く。版を指定して入れる。
 
 ```sh
-npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.3.0/imohiyoko-ui-0.3.0.tgz react react-dom
+npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.3.1/imohiyoko-ui-0.3.1.tgz react react-dom
 ```
 
 ```html

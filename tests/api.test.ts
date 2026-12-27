@@ -23,8 +23,15 @@ describe("API の呼び出し", () => {
     await api("GET", "/a");
     org = "o2";
     await api("POST", "/a", {});
-    expect(f.mock.calls.map((c) => (c[1]?.headers as Record<string, string>)["Suite-Org"])).toEqual(["o1", "o2"]);
-    expect((f.mock.calls[1]?.[1]?.headers as Record<string, string>)["Content-Type"]).toBe("application/json");
+    expect(f.mock.calls.map((c) => new Headers(c[1]?.headers).get("Suite-Org"))).toEqual(["o1", "o2"]);
+    expect(new Headers(f.mock.calls[1]?.[1]?.headers).get("Content-Type")).toBe("application/json");
+  });
+
+  it("小文字で渡したヘッダーも、本文の形で上書きする", async () => {
+    const f = vi.fn<typeof fetch>(async () => json(200, {}));
+    const api = createClient("", { fetch: f, headers: { "content-type": "text/plain" } });
+    await api("POST", "/a", {});
+    expect(new Headers(f.mock.calls[0]?.[1]?.headers).get("Content-Type")).toBe("application/json");
   });
 
   it("400 は項目の名前で伝える", async () => {

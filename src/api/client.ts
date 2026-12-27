@@ -73,10 +73,12 @@ export function createClient(base: string, options: ClientOptions = {}): Api {
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
   const unauthorized = options.onUnauthorized ?? redirectToLogin;
   return async <T>(method: Method, path: string, body?: unknown): Promise<T> => {
-    const extra = typeof options.headers === "function" ? options.headers() : options.headers;
-    const init: RequestInit = { method, headers: { ...extra, Accept: "application/json" } };
+    // 名前の大小を問わず上書きできるよう Headers に入れる（content-type と Content-Type が両方送られないため）
+    const headers = new Headers(typeof options.headers === "function" ? options.headers() : options.headers);
+    headers.set("Accept", "application/json");
+    const init: RequestInit = { method, headers };
     if (body !== undefined) {
-      init.headers = { ...init.headers, "Content-Type": "application/json" };
+      headers.set("Content-Type", "application/json");
       init.body = JSON.stringify(body);
     }
     const r = await doFetch(base + path, init);
