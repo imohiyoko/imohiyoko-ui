@@ -149,3 +149,18 @@ test("画面の枠：本文へ移り、メニューで画面を変えると本�
   await expect(page.getByRole("main")).toBeFocused();
   await expect(nav.getByRole("link", { name: "組織" })).toHaveAttribute("aria-current", "page");
 });
+
+test("会社の切り替え：名前が付き、切り替えに失敗したらいまの会社のまま知らせる", async ({ page }) => {
+  await openStory(page, "画面-appshell--hr-screen");
+  const picker = page.getByRole("button", { name: /会社を切り替える/ });
+  await expect(picker).toContainText("株式会社いもひよこ");
+  await picker.focus();
+  await page.keyboard.press("Enter");
+  const list = page.getByRole("listbox");
+  await expect(list.getByRole("option", { name: "ひよこ商事株式会社" })).toBeVisible();
+  await expectNoViolations(page);
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status").filter({ hasText: "会社を切り替えられませんでした" })).toBeVisible();
+  await expect(picker).toContainText("株式会社いもひよこ");
+});

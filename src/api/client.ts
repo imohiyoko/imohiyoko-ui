@@ -12,6 +12,8 @@ export interface ClientOptions {
   fields?: Record<string, string>;
   /** API が返す理由（reasons の先頭）ごとの言葉。あれば、状態ごとの言葉より先に使う。 */
   reasons?: Record<string, string>;
+  /** 呼び出しごとに付けるヘッダー（いまの会社など）。関数なら呼ぶたびに読み直す。 */
+  headers?: Record<string, string> | (() => Record<string, string>);
   /** 401 のとき。ふつうはログインの画面へ送る（既定）。 */
   onUnauthorized?: () => never | Promise<never>;
   /** テストで差し替える。 */
@@ -71,7 +73,8 @@ export function createClient(base: string, options: ClientOptions = {}): Api {
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
   const unauthorized = options.onUnauthorized ?? redirectToLogin;
   return async <T>(method: Method, path: string, body?: unknown): Promise<T> => {
-    const init: RequestInit = { method, headers: { Accept: "application/json" } };
+    const extra = typeof options.headers === "function" ? options.headers() : options.headers;
+    const init: RequestInit = { method, headers: { ...extra, Accept: "application/json" } };
     if (body !== undefined) {
       init.headers = { ...init.headers, "Content-Type": "application/json" };
       init.body = JSON.stringify(body);
