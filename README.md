@@ -46,6 +46,10 @@ make storybook   # 見本を http://localhost:6006 で開く
 
 手元の Chromium の版が Playwright と違うときは、`PW_CHROMIUM_PATH=/path/to/chrome make check`。
 
+## 開発への参加
+
+足りないものや不具合があれば、気軽に Issue や Pull Request をください（[CONTRIBUTING.md](CONTRIBUTING.md)）。脆弱性は公開の場所に書かず、[SECURITY.md](SECURITY.md) の方法で報告してください。
+
 ## ライセンス
 
 [Apache-2.0](LICENSE)。配色の寸法の考え方は freee の [vibes](https://github.com/freee/vibes)（Apache-2.0）を参考にした（コード・色の値は使っていない）。
