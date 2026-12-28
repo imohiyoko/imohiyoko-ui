@@ -22,6 +22,7 @@ imohiyoko-ui に足りないもの、困ったこと、直したほうがよい�
 Node.js 22 以上が必要です。CI と同じ 1 つのコマンドで全部を確かめます。
 
 ```sh
+make install && npx playwright install --with-deps chromium   # 最初の 1 回だけ（e2e で使うブラウザ）
 make check       # lint → 型 → 配色 → ビルド → 見本のビルド → axe とキーボードの e2e
 make storybook   # 見本を http://localhost:6006 で開く
 ```
