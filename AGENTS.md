@@ -7,7 +7,7 @@
 - `make check` が通るまで終わりにしない。lint・型・配色の検査・ビルド・見本のビルド・axe・キーボードの e2e を順に動かす
 - 失敗したら、その段だけを動かし直してよい：`npm run lint`・`npm run typecheck`・`npm run test:unit`・`npm run build-storybook && npm run test:e2e`
 - 手元の Chromium の版が違うときは `PW_CHROMIUM_PATH` に場所を渡す
-- CI は `make check` を Playwright の公式イメージ（`package.json` の `@playwright/test` と同じ版）で動かす。版を上げるときは両方を変える
+- CI は `make check` を Playwright の公式イメージ（`package.json` の `@playwright/test` と同じ版）で動かす。版を上げるときは、`ci.yml` と `release.yml` の版とダイジェスト（`@sha256:…`）も変える
 
 ## このリポジトリの範囲
 

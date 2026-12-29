@@ -72,6 +72,8 @@ describe("API の呼び出し", () => {
     );
     expect(query({})).toBe("");
     expect(at("/companies", "a/b?c", "/contacts")).toBe("/companies/a%2Fb%3Fc/contacts");
+    expect(at("/companies", "a..b")).toBe("/companies/a..b");
+    for (const id of [".", ".."]) expect(() => at("/companies", id, "/contacts")).toThrow();
   });
 
   it("続きをすべて読み、上限で止めたことを返す", async () => {
