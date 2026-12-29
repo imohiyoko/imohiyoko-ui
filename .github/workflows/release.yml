@@ -16,13 +16,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
+  # npm の依存を動かすジョブには、書き込みのできるトークンを渡さない
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
     container:
-      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     env:
       CI: "true"
       HOME: /root
@@ -33,6 +32,27 @@ jobs:
       - run: apt-get update -qq && apt-get install -y -qq --no-install-recommends make >/dev/null
       - run: make check
       - run: npm pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: imohiyoko-ui-*.tgz
+          if-no-files-found: error
+          retention-days: 1
+
+  # 依存を入れずに、できた .tgz を Release に付けるだけ
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
       - run: node scripts/release.mjs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
