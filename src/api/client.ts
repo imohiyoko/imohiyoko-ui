@@ -100,10 +100,10 @@ export function query(params: Record<string, string | number | boolean | null | 
 
 /**
  * path/ID/rest。ID は必ず符号化する（ID に / や ? が入っても、別の所を指さない）。
- * "." と ".." は符号化してもブラウザが上の道に読み替えるので、エラーにする。
+ * "." と ".." は符号化してもブラウザが上の道に読み替えるので、API の 400 と同じ失敗にする（通信の失敗と伝えない）。
  */
 export function at(path: string, id: string, rest = ""): string {
-  if (id === "." || id === "..") throw new Error(`ID に使えない値：${id}`);
+  if (id === "." || id === "..") throw new ApiError(400, {});
   return `${path}/${encodeURIComponent(id)}${rest}`;
 }
 

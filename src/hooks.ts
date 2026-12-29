@@ -81,18 +81,20 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
   useLayoutEffect(() => {
     loadRef.current = load;
   });
+  // async で包み、load が Promise を返す前に投げた失敗（使えない ID の at() など）も読み込みの失敗として扱う
+  const read = useCallback(async (after: string) => loadRef.current(after), []);
 
   useEffect(() => {
     let live = true;
     const gen = ++gens.current;
-    loadRef.current("").then(
+    read("").then(
       (p) => live && setState({ key, gen, items: p.items, after: p.next_cursor ?? "", error: null }),
       (e: unknown) => live && setState({ key, gen, items: [], after: "", error: e }),
     );
     return () => {
       live = false;
     };
-  }, [key]);
+  }, [key, read]);
 
   const current = state.key === key;
   const isLoadingMore = current && more?.gen === state.gen;
@@ -102,7 +104,7 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
     const req = ++reqs.current;
     setMore({ gen, req });
     const done = () => setMore((m) => (m?.req === req ? null : m));
-    loadRef.current(state.after).then(
+    read(state.after).then(
       (p) => {
         setState((old) =>
           // 先頭からの読み直しが始まっていたら（gens が進んでいたら）捨てる
@@ -117,7 +119,7 @@ export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps
         done();
       },
     );
-  }, [current, state.after, state.gen, isLoadingMore]);
+  }, [current, state.after, state.gen, isLoadingMore, read]);
 
   return {
     items: state.items, // 読み直しの間は前の一覧を出したままにする（ちらつかせない）
