@@ -99,7 +99,7 @@ function ConfirmBody({
       await onConfirm();
       close();
     } catch (e) {
-      setError(e);
+      setError(e ?? new Error()); // 理由なしの失敗も、通信の失敗として伝える
     } finally {
       setPending(false);
     }

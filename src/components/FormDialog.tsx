@@ -121,7 +121,7 @@ function FormBody({
       await onSave(out);
       close();
     } catch (err) {
-      setError(err);
+      setError(err ?? new Error()); // 理由なしの失敗も、通信の失敗として伝える
     } finally {
       setPending(false);
     }
