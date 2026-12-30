@@ -1,6 +1,9 @@
 // API の呼び出し。画面は Go のサーバー（BFF）の API を呼ぶだけにする（判定は API がする。AGENTS.md）。
 // ここで持つのは、呼び方・続きの読み方・失敗を利用者の言葉に直すことだけ。
 
+import { getLanguage } from "../i18n/language";
+import { ja } from "../i18n/messages";
+
 /** API が返す失敗の形（{ message, reasons }）。 */
 export interface ApiErrorBody {
   message?: string;
@@ -20,43 +23,52 @@ export interface ClientOptions {
   fetch?: typeof fetch;
 }
 
-const STATUS_TEXT: Record<number, string> = {
-  403: "この操作をする権限がありません。会社の管理者に確認してください。",
-  404: "見つかりませんでした。消された可能性があります。",
-  409: "ほかの人が先に変更しました。画面を読み込み直してから、もう一度お試しください。",
-  429: "操作が続いています。少し待ってからお試しください。",
-};
+/** 通信そのものに失敗したときの言葉（日本語）。今の言語の言葉は errorText で出す。 */
+export const NETWORK_ERROR_TEXT = ja.networkError;
 
-/** 通信そのものに失敗したときの言葉。 */
-export const NETWORK_ERROR_TEXT = "通信に失敗しました。時間をおいてお試しください。";
-
-/** API が失敗を返した。message は利用者にそのまま見せてよい言葉。 */
+/** API が失敗を返した。message は利用者にそのまま見せてよい言葉（作った時の言語）。後から言語を変えるなら errorText で読む。 */
 export class ApiError extends Error {
   readonly status: number;
   /** API が返した理由（reasons の先頭）。 */
   readonly code: string | undefined;
+  /** 今の言語の言葉。errorText が使う。 */
+  readonly text: () => string;
 
   constructor(status: number, body: ApiErrorBody, options: Pick<ClientOptions, "fields" | "reasons"> = {}) {
     const code = body.reasons?.[0];
-    super((code && options.reasons?.[code]) || statusText(status, body, options.fields ?? {}));
+    const text = () => (code && options.reasons?.[code]) || statusText(status, body, options.fields ?? {});
+    super(text());
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.text = text;
   }
 }
 
 function statusText(status: number, body: ApiErrorBody, fields: Record<string, string>): string {
-  if (status === 400) {
-    const word = /^(\w+)/.exec(body.message ?? "")?.[1];
-    const field = word ? fields[word] : undefined;
-    return field ? `「${field}」の内容を確かめてください。` : "入力の内容を確かめてください。";
+  const m = getLanguage().messages;
+  switch (status) {
+    case 400: {
+      const word = /^(\w+)/.exec(body.message ?? "")?.[1];
+      const field = word ? fields[word] : undefined;
+      return field ? m.badField(field) : m.badRequest;
+    }
+    case 403:
+      return m.forbidden;
+    case 404:
+      return m.notFound;
+    case 409:
+      return m.conflict;
+    case 429:
+      return m.tooManyRequests;
+    default:
+      return m.networkError;
   }
-  return STATUS_TEXT[status] ?? NETWORK_ERROR_TEXT;
 }
 
 /** 利用者に見せる失敗の理由。ApiError でなければ通信の失敗として扱う。 */
 export function errorText(e: unknown): string {
-  return e instanceof ApiError ? e.message : NETWORK_ERROR_TEXT;
+  return e instanceof ApiError ? e.text() : getLanguage().messages.networkError;
 }
 
 /** ログインの画面へ送る。戻り先は今の画面。画面が移るまで先に進めない。 */

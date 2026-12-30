@@ -41,6 +41,15 @@ export {
   type Method,
   type Page,
 } from "./api/client";
+export {
+  setLanguage,
+  getLanguage,
+  useLanguage,
+  useMessages,
+  pickLocale,
+  type Language,
+} from "./i18n/language";
+export { ja, en, type Messages } from "./i18n/messages";
 export { formatDay, formatDayTime, slashDate, todayISO } from "./format";
 export {
   getDisplay,

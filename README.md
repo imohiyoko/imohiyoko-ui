@@ -14,7 +14,7 @@
 版は [Releases](https://github.com/imohiyoko/imohiyoko-ui/releases) に、ビルド済みの包み（`.tgz`）として置く。版を指定して入れる。
 
 ```sh
-npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.3.1/imohiyoko-ui-0.3.1.tgz react react-dom
+npm install https://github.com/imohiyoko/imohiyoko-ui/releases/download/v0.4.0/imohiyoko-ui-0.4.0.tgz react react-dom
 ```
 
 ```html
@@ -30,6 +30,24 @@ import { Button, ConfirmDialog, DataTable } from "@imohiyoko/ui";
 ```
 
 React を使わない画面（iam のログイン画面など）は、`palette.css` と `base.css` だけを読めば色と文字がそろう。
+
+## 言葉を変える
+
+部品が自分で出す言葉（「もっと見る」「ログアウト」、API の失敗の理由、表示設定など）は、日本語と英語を用意している。既定は日本語で、何もしなければ変わらない。最初の描画の前に選ぶ。
+
+```tsx
+import { pickLocale, setLanguage } from "@imohiyoko/ui";
+
+setLanguage("en"); // 英語にする
+setLanguage(pickLocale(["ja", "en"], "en")); // ブラウザの言語に合わせる。どちらでもなければ英語
+setLanguage("ja", { logout: "サインアウト" }); // 一部だけ差し替える
+setLanguage("fr", { logout: "Se déconnecter" /* … */ }); // ほかの言語。渡さなかった言葉は英語になる
+```
+
+- 差し替えられる言葉の一覧は型 `Messages`（[src/i18n/messages.ts](src/i18n/messages.ts)）
+- `formatDay`・`formatDayTime` の書式と `<html lang>` も、選んだ言語になる
+- 1 か所だけ変えるなら、今までどおり `loadMoreLabel` などで渡せる
+- 必須や形式の誤りを伝える言葉はブラウザが出すので、ブラウザの言語になる
 
 ## 版を出す
 

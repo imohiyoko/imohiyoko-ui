@@ -10,6 +10,7 @@ import {
   type Selection,
   type SortDescriptor,
 } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 import { Button } from "./Button";
 
 export interface DataColumn<T> {
@@ -56,11 +57,12 @@ export function DataTable<T extends { id: Key }>({
   selectedKeys,
   onSelectionChange,
   onRowAction,
-  emptyText = "まだありません",
+  emptyText,
   onLoadMore,
   isLoadingMore = false,
-  loadMoreLabel = "もっと見る",
+  loadMoreLabel,
 }: DataTableProps<T>) {
+  const m = useMessages();
   return (
     <div className="im-table-wrap">
       <Table
@@ -94,7 +96,7 @@ export function DataTable<T extends { id: Key }>({
             </Column>
           )}
         </TableHeader>
-        <TableBody items={rows} renderEmptyState={() => <p className="im-empty">{emptyText}</p>}>
+        <TableBody items={rows} renderEmptyState={() => <p className="im-empty">{emptyText ?? m.empty}</p>}>
           {(row) => (
             <Row id={row.id} columns={columns} className="im-row">
               {(column) => (
@@ -107,7 +109,7 @@ export function DataTable<T extends { id: Key }>({
       {onLoadMore && (
         <div className="im-more">
           <Button variant="quiet" onPress={onLoadMore} isPending={isLoadingMore}>
-            {loadMoreLabel}
+            {loadMoreLabel ?? m.loadMore}
           </Button>
         </div>
       )}

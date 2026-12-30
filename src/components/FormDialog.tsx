@@ -13,6 +13,7 @@ import {
   TextField as AriaTextField,
 } from "react-aria-components";
 import { errorText } from "../api/client";
+import { useMessages } from "../i18n/language";
 import { Button } from "./Button";
 import { Select, type SelectOption } from "./Select";
 import { TextArea } from "./TextArea";
@@ -93,14 +94,15 @@ function FormBody({
   title,
   fields,
   onSave,
-  saveLabel = "保存する",
-  cancelLabel = "やめる",
+  saveLabel,
+  cancelLabel,
   tone = "primary",
   intro,
   close,
 }: Omit<FormDialogProps, "trigger" | "isOpen" | "onOpenChange"> & { close: () => void }) {
+  const m = useMessages();
   const [values, setValues] = useState<Record<string, string>>(() => initial(fields));
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
   const set = (key: string) => (v: string) => setValues((old) => ({ ...old, [key]: v }));
 
@@ -108,7 +110,7 @@ function FormBody({
     e.preventDefault();
     if (pending) return;
     setPending(true);
-    setError("");
+    setError(null);
     try {
       const out: FormValues = {};
       for (const f of fields) {
@@ -119,7 +121,7 @@ function FormBody({
       await onSave(out);
       close();
     } catch (err) {
-      setError(errorText(err));
+      setError(err ?? new Error()); // 理由なしの失敗も、通信の失敗として伝える
     } finally {
       setPending(false);
     }
@@ -142,14 +144,14 @@ function FormBody({
           </div>
         )}
         <p className="im-form-error" role="alert">
-          {error}
+          {error == null ? "" : errorText(error)}
         </p>
         <div className="im-actions">
           <Button variant="quiet" onPress={close} autoFocus={fields.length === 0} isDisabled={pending}>
-            {cancelLabel}
+            {cancelLabel ?? m.cancel}
           </Button>
           <Button type="submit" variant={tone} isPending={pending}>
-            {saveLabel}
+            {saveLabel ?? m.save}
           </Button>
         </div>
       </Form>
@@ -168,7 +170,8 @@ function Field({
   onChange: (v: string) => void;
   autoFocus: boolean;
 }) {
-  const label = f.label + (f.required ? "（必須）" : "");
+  const m = useMessages();
+  const label = f.required ? m.requiredLabel(f.label) : f.label;
   const common = { name: f.key, isRequired: Boolean(f.required), autoFocus };
   if (f.type === "select") {
     return (
@@ -216,7 +219,7 @@ function Field({
       />
       {(f.description || isDecimal) && (
         <Text slot="description" className="im-description">
-          {f.description ?? "半角の数字（小数は 6 桁まで）"}
+          {f.description ?? m.decimalHint}
         </Text>
       )}
       <FieldError className="im-error" />

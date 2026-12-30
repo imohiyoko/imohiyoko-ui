@@ -1,6 +1,8 @@
 // 表示の設定（明るさ・色の見え方）を React から読み書きする。設定そのものは display-init.js が持つ。
 // display-init.js は色のちらつきを防ぐため、各サービスの index.html の <head> で同期に読む。
 
+import { ja } from "../i18n/messages";
+
 export type Scheme = "auto" | "light" | "dark";
 /** 当てはまる色覚の型。いくつでも選べる。 */
 export type VisionType = "p" | "d" | "t" | "a";
@@ -19,28 +21,23 @@ interface DisplayStore {
   setTypes(values: VisionType[]): void;
 }
 
+/** 明るさの選択肢。言葉は日本語。今の言語の言葉は useMessages().schemes にある。 */
 export const SCHEMES: readonly { value: Scheme; label: string; note?: string }[] = [
-  { value: "auto", label: "自動", note: "端末の設定に合わせます" },
-  { value: "light", label: "ライト" },
-  { value: "dark", label: "ダーク" },
+  { value: "auto", ...ja.schemes.auto },
+  { value: "light", ...ja.schemes.light },
+  { value: "dark", ...ja.schemes.dark },
 ];
 
+/** 色覚の型の選択肢。言葉は日本語。今の言語の言葉は useMessages().visionTypes にある。 */
 export const VISION_TYPES: readonly { value: VisionType; label: string; note: string }[] = [
-  { value: "p", label: "赤が暗く見える", note: "P型（1型）" },
-  { value: "d", label: "赤と緑が近く見える", note: "D型（2型）" },
-  { value: "t", label: "青と黄が近く見える", note: "T型（3型）" },
-  { value: "a", label: "色を使わない", note: "A型（1色覚）やまぶしさが苦手な人向け。明るさの差で分けます" },
+  { value: "p", ...ja.visionTypes.p },
+  { value: "d", ...ja.visionTypes.d },
+  { value: "t", ...ja.visionTypes.t },
+  { value: "a", ...ja.visionTypes.a },
 ];
 
-/** 型の選び方から決まる配色の説明。 */
-export const VISION_LABELS: Record<Vision, string> = {
-  standard: "標準の配色（多くの人に見分けやすい）",
-  p: "P型向けの配色（赤を使わず、青・黄・朱で分けます）",
-  d: "D型向けの配色（青・黄・朱で分けます）",
-  t: "T型向けの配色（青緑と赤で分けます）",
-  a: "色を使わない配色（明るさの差で分けます）",
-  multi: "複数の型向けの配色（どの組み合わせでも、明るさの差で分けます）",
-};
+/** 型の選び方から決まる配色の説明（日本語）。今の言語の言葉は useMessages().palettes にある。 */
+export const VISION_LABELS: Record<Vision, string> = ja.palettes;
 
 /** 型の選び方から配色を決める。display-init.js と同じ決まり。 */
 export function visionOf(types: readonly VisionType[]): Vision {

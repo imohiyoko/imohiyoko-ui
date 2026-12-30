@@ -10,6 +10,7 @@ import {
   SelectValue,
   Text,
 } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 
 export interface SelectOption {
   value: string;
@@ -41,16 +42,17 @@ export function Select({
   value,
   defaultValue,
   onChange,
-  placeholder = "選んでください",
+  placeholder,
   description,
   errorMessage,
   ...props
 }: SelectProps) {
+  const m = useMessages();
   return (
     <AriaSelect
       {...props}
       className="im-field"
-      placeholder={placeholder}
+      placeholder={placeholder ?? m.choose}
       {...(value !== undefined ? { value: value as Key | null } : {})}
       {...(defaultValue !== undefined ? { defaultValue: defaultValue as Key | null } : {})}
       onChange={(k) => onChange?.(k == null ? "" : String(k))}

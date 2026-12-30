@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { ApiError, errorText } from "../api/client";
+import { useMessages } from "../i18n/language";
 import { Button } from "./Button";
 
 export interface PanelProps {
@@ -38,24 +39,20 @@ export interface NoticeProps {
 }
 
 /** 画面の中身の代わりに出す知らせ（表示できなかった・ログアウトしたなど）。見出しは h1。 */
-export function Notice({ title, children, onRetry, retryLabel = "もう一度読み込む" }: NoticeProps) {
+export function Notice({ title, children, onRetry, retryLabel }: NoticeProps) {
+  const m = useMessages();
   return (
     <div className="im-notice">
       <h1 className="im-notice-title">{title}</h1>
       {children && <div className="im-notice-body">{children}</div>}
       {onRetry && (
         <Button variant="quiet" onPress={onRetry}>
-          {retryLabel}
+          {retryLabel ?? m.retry}
         </Button>
       )}
     </div>
   );
 }
-
-const ERROR_TITLES: Record<number, string> = {
-  403: "この画面を見る権限がありません",
-  404: "見つかりませんでした",
-};
 
 export interface ErrorNoticeProps {
   /** 受けた失敗（ApiError ならその状態と言葉を使う。ほかは通信の失敗として扱う）。 */
@@ -68,8 +65,9 @@ export interface ErrorNoticeProps {
 
 /** 画面全体のエラー。権限がない・見つからない・通信の失敗を、同じ形で伝える（ログイン切れはログインへ送る）。 */
 export function ErrorNotice({ error, onRetry, back }: ErrorNoticeProps) {
+  const m = useMessages();
   const status = error instanceof ApiError ? error.status : 0;
-  const title = ERROR_TITLES[status] ?? "表示できませんでした";
+  const title = status === 403 ? m.forbiddenTitle : status === 404 ? m.notFoundTitle : m.errorTitle;
   const retry = status === 403 || status === 404 ? undefined : onRetry;
   return (
     <Notice title={title} {...(retry ? { onRetry: retry } : {})}>

@@ -1,6 +1,7 @@
 import { useState, type ReactElement, type ReactNode } from "react";
 import { errorText } from "../api/client";
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 import { Button } from "./Button";
 
 export interface DialogProps {
@@ -83,21 +84,22 @@ function ConfirmBody({
   title,
   children,
   confirmLabel,
-  cancelLabel = "やめる",
+  cancelLabel,
   tone = "primary",
   onConfirm,
   close,
 }: Omit<ConfirmDialogProps, "trigger" | "isOpen" | "onOpenChange"> & { close: () => void }) {
+  const m = useMessages();
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   async function confirm() {
     setPending(true);
-    setError("");
+    setError(null);
     try {
       await onConfirm();
       close();
     } catch (e) {
-      setError(errorText(e));
+      setError(e ?? new Error()); // 理由なしの失敗も、通信の失敗として伝える
     } finally {
       setPending(false);
     }
@@ -109,11 +111,11 @@ function ConfirmBody({
       </Heading>
       <div className="im-dialog-body">{children}</div>
       <p className="im-form-error" role="alert">
-        {error}
+        {error == null ? "" : errorText(error)}
       </p>
       <div className="im-actions">
         <Button variant="quiet" onPress={close} autoFocus isDisabled={pending}>
-          {cancelLabel}
+          {cancelLabel ?? m.cancel}
         </Button>
         <Button variant={tone} onPress={() => void confirm()} isPending={pending}>
           {confirmLabel}
