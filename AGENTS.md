@@ -26,7 +26,8 @@
 - 文字は React の子として渡す。`dangerouslySetInnerHTML`・`innerHTML` は使わない（eslint が止める）
 - クラス名は `im-` で始める（stylelint が止める）
 - 確定のボタンは操作をそのまま書く（「削除する」）。「OK」にしない。取り消せない操作は `ConfirmDialog` の `tone="danger"`
-- 画面の言葉は日本語。日付と数は `Intl` で書式を整える
+- 部品が自分で出す言葉は、部品に直書きせず `src/i18n/messages.ts` に日本語と英語の両方を置き、`useMessages()` で読む。画面ごとの言葉は使う側が渡す
+- 既定の言葉は日本語。見本の言葉も日本語で書く。日付と数は `Intl` で書式を整える
 
 ## 見本とテストの決まり
 

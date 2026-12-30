@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/react-vite";
 import { useLayoutEffect, type ReactNode } from "react";
+import { setLanguage } from "../src/i18n/language";
 import "../src/tokens/palette.css";
 import "../src/tokens/base.css";
 import "../src/components/components.css";
@@ -9,19 +10,21 @@ import "../src/components/components.css";
 function Frame({
   scheme,
   vision,
+  locale,
   shell,
   children,
 }: {
   scheme: string;
   vision: string;
+  locale: string;
   shell: boolean;
   children: ReactNode;
 }) {
   useLayoutEffect(() => {
-    document.documentElement.lang = "ja";
     document.documentElement.dataset.scheme = scheme;
     document.documentElement.dataset.vision = vision;
   }, [scheme, vision]);
+  useLayoutEffect(() => setLanguage(locale), [locale]);
   if (shell) return <>{children}</>;
   return <main style={{ padding: "1.5rem" }}>{children}</main>;
 }
@@ -37,13 +40,18 @@ const preview: Preview = {
       description: "色の見え方",
       toolbar: { title: "見え方", items: ["standard", "p", "d", "t", "a", "multi"], dynamicTitle: true },
     },
+    locale: {
+      description: "部品の言葉",
+      toolbar: { title: "言葉", items: ["ja", "en"], dynamicTitle: true },
+    },
   },
-  initialGlobals: { scheme: "light", vision: "standard" },
+  initialGlobals: { scheme: "light", vision: "standard", locale: "ja" },
   decorators: [
     (Story, context) => (
       <Frame
         scheme={String(context.globals.scheme ?? "light")}
         vision={String(context.globals.vision ?? "standard")}
+        locale={String(context.globals.locale ?? "ja")}
         shell={context.parameters.shell === true}
       >
         <Story />

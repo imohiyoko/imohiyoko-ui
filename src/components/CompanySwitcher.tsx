@@ -8,6 +8,7 @@ import {
   Select as AriaSelect,
   SelectValue,
 } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 import { useToast } from "./Toast";
 
 export interface Company {
@@ -32,6 +33,7 @@ export interface CompanySwitcherProps {
  * どの会社に切り替えられるかの判定は BFF がする。ここは選んだ id を渡すだけ。
  */
 export function CompanySwitcher({ companies, current, onSwitch }: CompanySwitcherProps) {
+  const m = useMessages();
   const toast = useToast();
   const [pending, setPending] = useState(false);
   const now = companies.find((c) => c.id === current);
@@ -40,7 +42,7 @@ export function CompanySwitcher({ companies, current, onSwitch }: CompanySwitche
   return (
     <AriaSelect
       className="im-company"
-      aria-label="会社を切り替える"
+      aria-label={m.switchCompany}
       // 切り替えが済むまでは、いまの会社のまま見せる
       selectedKey={current as Key}
       isDisabled={pending}
@@ -52,7 +54,7 @@ export function CompanySwitcher({ companies, current, onSwitch }: CompanySwitche
           try {
             await onSwitch(to);
           } catch {
-            toast("会社を切り替えられませんでした。もう一度お試しください。");
+            toast(m.switchCompanyFailed);
           } finally {
             setPending(false);
           }

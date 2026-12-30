@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Checkbox, CheckboxGroup, Label, Radio, RadioGroup, Text } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 import {
   getDisplay,
   SCHEMES,
   setScheme,
   setVisionTypes,
-  VISION_LABELS,
   VISION_TYPES,
   visionOf,
   type Scheme,
@@ -15,6 +15,7 @@ import { Tag } from "./Status";
 
 /** 表示設定（明るさ・色の見え方）。選ぶとすぐに画面へ反映する。Dialog の中に置く。 */
 export function DisplaySettings() {
+  const m = useMessages();
   const [now, setNow] = useState(getDisplay);
   const chooseScheme = (scheme: Scheme) => {
     setScheme(scheme);
@@ -27,39 +28,39 @@ export function DisplaySettings() {
   return (
     <div className="im-display">
       <RadioGroup className="im-choices" value={now.scheme} onChange={(v) => chooseScheme(v as Scheme)}>
-        <Label className="im-legend">明るさ</Label>
+        <Label className="im-legend">{m.scheme}</Label>
         {SCHEMES.map((s) => (
           <Radio key={s.value} value={s.value} className="im-choice">
             <span>
-              {s.label}
-              {s.note && <span className="im-sub">{s.note}</span>}
+              {m.schemes[s.value].label}
+              {m.schemes[s.value].note && <span className="im-sub">{m.schemes[s.value].note}</span>}
             </span>
           </Radio>
         ))}
       </RadioGroup>
       <CheckboxGroup className="im-choices" value={now.types} onChange={(v) => chooseTypes(v as VisionType[])}>
-        <Label className="im-legend">色の見え方</Label>
+        <Label className="im-legend">{m.vision}</Label>
         <Text slot="description" className="im-sub">
-          当てはまるものをすべて選んでください。当てはまらなければ、選ばなくてかまいません。
+          {m.visionHint}
         </Text>
         {VISION_TYPES.map((t) => (
           <Checkbox key={t.value} value={t.value} className="im-choice im-check">
             <span>
-              {t.label}
-              <span className="im-sub">{t.note}</span>
+              {m.visionTypes[t.value].label}
+              <span className="im-sub">{m.visionTypes[t.value].note}</span>
             </span>
           </Checkbox>
         ))}
       </CheckboxGroup>
       <p className="im-sub" role="status">
-        いまの配色：{VISION_LABELS[now.vision]}
+        {m.currentPalette(m.palettes[now.vision])}
       </p>
       <p className="im-samples">
-        <Tag kind="ok">完了</Tag>
-        <Tag kind="warn">期限が近い</Tag>
-        <Tag kind="bad">期限切れ</Tag>
+        <Tag kind="ok">{m.samples.ok}</Tag>
+        <Tag kind="warn">{m.samples.warn}</Tag>
+        <Tag kind="bad">{m.samples.bad}</Tag>
       </p>
-      <Text className="im-sub">3つの札がいちばん見分けやすいものを選んでください。設定はこの端末に残ります。</Text>
+      <Text className="im-sub">{m.samplesHint}</Text>
     </div>
   );
 }

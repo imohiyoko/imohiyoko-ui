@@ -1,6 +1,7 @@
 import { useState, type ReactElement, type ReactNode } from "react";
 import { errorText } from "../api/client";
 import { Dialog as AriaDialog, DialogTrigger, Heading, Modal, ModalOverlay } from "react-aria-components";
+import { useMessages } from "../i18n/language";
 import { Button } from "./Button";
 
 export interface DialogProps {
@@ -83,11 +84,12 @@ function ConfirmBody({
   title,
   children,
   confirmLabel,
-  cancelLabel = "やめる",
+  cancelLabel,
   tone = "primary",
   onConfirm,
   close,
 }: Omit<ConfirmDialogProps, "trigger" | "isOpen" | "onOpenChange"> & { close: () => void }) {
+  const m = useMessages();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   async function confirm() {
@@ -113,7 +115,7 @@ function ConfirmBody({
       </p>
       <div className="im-actions">
         <Button variant="quiet" onPress={close} autoFocus isDisabled={pending}>
-          {cancelLabel}
+          {cancelLabel ?? m.cancel}
         </Button>
         <Button variant={tone} onPress={() => void confirm()} isPending={pending}>
           {confirmLabel}
