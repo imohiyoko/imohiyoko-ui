@@ -26,18 +26,22 @@ export interface ClientOptions {
 /** 通信そのものに失敗したときの言葉（日本語）。今の言語の言葉は errorText で出す。 */
 export const NETWORK_ERROR_TEXT = ja.networkError;
 
-/** API が失敗を返した。message は利用者にそのまま見せてよい言葉。 */
+/** API が失敗を返した。message は利用者にそのまま見せてよい言葉（作った時の言語）。後から言語を変えるなら errorText で読む。 */
 export class ApiError extends Error {
   readonly status: number;
   /** API が返した理由（reasons の先頭）。 */
   readonly code: string | undefined;
+  /** 今の言語の言葉。errorText が使う。 */
+  readonly text: () => string;
 
   constructor(status: number, body: ApiErrorBody, options: Pick<ClientOptions, "fields" | "reasons"> = {}) {
     const code = body.reasons?.[0];
-    super((code && options.reasons?.[code]) || statusText(status, body, options.fields ?? {}));
+    const text = () => (code && options.reasons?.[code]) || statusText(status, body, options.fields ?? {});
+    super(text());
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.text = text;
   }
 }
 
@@ -64,7 +68,7 @@ function statusText(status: number, body: ApiErrorBody, fields: Record<string, s
 
 /** 利用者に見せる失敗の理由。ApiError でなければ通信の失敗として扱う。 */
 export function errorText(e: unknown): string {
-  return e instanceof ApiError ? e.message : getLanguage().messages.networkError;
+  return e instanceof ApiError ? e.text() : getLanguage().messages.networkError;
 }
 
 /** ログインの画面へ送る。戻り先は今の画面。画面が移るまで先に進めない。 */

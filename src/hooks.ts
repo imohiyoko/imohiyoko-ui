@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { errorText, type Page } from "./api/client";
+import { useLanguage } from "./i18n/language";
 
 export interface HashRoute {
   /** #/<page>/<id>?<q> の page。空なら ""（最初の画面）。 */
@@ -63,6 +64,7 @@ export interface CursorList<T> {
  * 遅れて届いた前の条件の結果で、今の一覧を上書きしない。DataTable の onLoadMore と組む。
  */
 export function useCursorList<T>(load: (after: string) => Promise<Page<T>>, deps: readonly unknown[]): CursorList<T> {
+  useLanguage(); // 言語が変わったら errorMessage も読み直す
   const [reloads, setReloads] = useState(0);
   const key = JSON.stringify([deps, reloads]);
   // gen は先頭から読んだ回ごとに変わる。条件が A→B→A と戻っても、前の A の続きを今の一覧に混ぜない

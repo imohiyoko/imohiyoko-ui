@@ -102,7 +102,7 @@ function FormBody({
 }: Omit<FormDialogProps, "trigger" | "isOpen" | "onOpenChange"> & { close: () => void }) {
   const m = useMessages();
   const [values, setValues] = useState<Record<string, string>>(() => initial(fields));
-  const [error, setError] = useState("");
+  const [error, setError] = useState<unknown>(null);
   const [pending, setPending] = useState(false);
   const set = (key: string) => (v: string) => setValues((old) => ({ ...old, [key]: v }));
 
@@ -110,7 +110,7 @@ function FormBody({
     e.preventDefault();
     if (pending) return;
     setPending(true);
-    setError("");
+    setError(null);
     try {
       const out: FormValues = {};
       for (const f of fields) {
@@ -121,7 +121,7 @@ function FormBody({
       await onSave(out);
       close();
     } catch (err) {
-      setError(errorText(err));
+      setError(err);
     } finally {
       setPending(false);
     }
@@ -144,7 +144,7 @@ function FormBody({
           </div>
         )}
         <p className="im-form-error" role="alert">
-          {error}
+          {error == null ? "" : errorText(error)}
         </p>
         <div className="im-actions">
           <Button variant="quiet" onPress={close} autoFocus={fields.length === 0} isDisabled={pending}>

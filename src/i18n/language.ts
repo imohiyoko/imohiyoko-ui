@@ -21,7 +21,9 @@ const primary = (locale: string) => locale.split("-")[0]?.toLowerCase() ?? "";
  * 読み上げの言語が合うよう、<html lang> も変える。
  */
 export function setLanguage(locale: string, messages: Partial<Messages> = {}): void {
-  current = { locale, messages: { ...(primary(locale) === "ja" ? ja : en), ...messages } };
+  // undefined の項目は、渡していないものとして扱う
+  const given = Object.fromEntries(Object.entries(messages).filter(([, v]) => v !== undefined));
+  current = { locale, messages: { ...(primary(locale) === "ja" ? ja : en), ...given } };
   if (typeof document !== "undefined") document.documentElement.lang = locale;
   for (const f of listeners) f();
 }

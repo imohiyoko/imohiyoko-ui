@@ -8,7 +8,7 @@ import {
   Select as AriaSelect,
   SelectValue,
 } from "react-aria-components";
-import { useMessages } from "../i18n/language";
+import { getLanguage, useMessages } from "../i18n/language";
 import { useToast } from "./Toast";
 
 export interface Company {
@@ -54,7 +54,7 @@ export function CompanySwitcher({ companies, current, onSwitch }: CompanySwitche
           try {
             await onSwitch(to);
           } catch {
-            toast(m.switchCompanyFailed);
+            toast(getLanguage().messages.switchCompanyFailed);
           } finally {
             setPending(false);
           }

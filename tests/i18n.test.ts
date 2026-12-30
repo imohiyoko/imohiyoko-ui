@@ -29,9 +29,20 @@ describe("部品の言葉", () => {
     expect(formatDay(new Date(2026, 11, 27))).toBe("Dec 27, 2026");
   });
 
+  it("言語を変えると、前に受けた失敗の言葉も変わる（使う側が渡した言葉はそのまま）", () => {
+    const e = new ApiError(404, {});
+    const own = new ApiError(409, { reasons: ["x"] }, { reasons: { x: "使用中です" } });
+    expect(errorText(e)).toBe(ja.notFound);
+    setLanguage("en");
+    expect(errorText(e)).toBe(en.notFound);
+    expect(errorText(own)).toBe("使用中です");
+  });
+
   it("一部だけ差し替えられ、ほかの言語で足りない言葉は英語になる", () => {
     setLanguage("ja", { logout: "サインアウト" });
     expect(getLanguage().messages).toEqual({ ...ja, logout: "サインアウト" });
+    setLanguage("en", { requiredLabel: undefined });
+    expect(getLanguage().messages).toEqual(en);
     setLanguage("fr", { logout: "Se déconnecter" });
     expect(getLanguage().messages.logout).toBe("Se déconnecter");
     expect(getLanguage().messages.loadMore).toBe(en.loadMore);
